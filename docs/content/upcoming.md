@@ -12,19 +12,17 @@ The decision to prioritise hardening over new features is recorded in
 
 ## Current focus
 
-**`2.13.0` — reproducibility and operations.** This release makes artifacts and
-contracts self-describing: explicit contract versions with migration rules, an
-exact content-integrity fingerprint alongside the existing summary fingerprint,
-artifact integrity verification, structured logging with stable error categories,
-and serving and scheduled-batch guidance.
+**`2.14.0` — testing and security.** The next phase hardens what is already
+shipped: property-based and fuzz tests, duplicate-column and unusual-dtype
+coverage, timezone and DST cases, serialization corruption and interrupted-write
+tests, scikit-learn estimator checks, cross-platform CI, and dependency and
+supply-chain review.
 
-All `2.13.0` scope has landed on `main`; release verification and publication are
-in progress.
-
-`2.12.0` shipped on 2026-11-23; its PyPI and GitHub provenance was verified on
-2026-12-02, and a clean install from PyPI works. `2.11.0` shipped on 2026-11-13
-with provenance for both the wheel and the sdist. `2.10.0` shipped the same way
-on 2026-11-12. `2.9.1` was the first attested release. `2.9.0` predates the
+`2.13.0` shipped on 2026-12-02 with verified PyPI and GitHub provenance. `2.12.0`
+shipped on 2026-11-23; its PyPI and GitHub provenance was verified on 2026-12-02,
+and a clean install from PyPI works. `2.11.0` shipped on 2026-11-13 with
+provenance for both the wheel and the sdist. `2.10.0` shipped the same way on
+2026-11-12. `2.9.1` was the first attested release. `2.9.0` predates the
 attestation workflow, so it correctly has no provenance.
 
 ## Version sequence
@@ -34,14 +32,14 @@ attestation workflow, so it correctly has no provenance.
 | `2.10.0` | Production correctness | Shipped |
 | `2.11.0` | Large data and performance | Shipped |
 | `2.12.0` | Validation and statistical drift | Shipped |
-| `2.13.0` | Reproducibility and operations | Complete |
-| `2.14.0` | Testing and security | Planned |
+| `2.13.0` | Reproducibility and operations | Shipped |
+| `2.14.0` | Testing and security | Next |
 | `3.0.0` | Ecosystem readiness | Conditional |
 
 ## `2.13.0` — Reproducibility and operations
 
-This release is scoped to making a fitted cleaner and its artifacts verifiable
-long after the batch that produced them:
+Shipped on 2026-12-02. This release is scoped to making a fitted cleaner and its
+artifacts verifiable long after the batch that produced them:
 
 - explicit contract versions, with documented and tested migration rules
   (`CONTRACT_VERSION`, `ContractVersionError`);
@@ -115,8 +113,8 @@ No new cleaning primitive was added in this phase.
 
 - **Validation integrations:** optional Pandera and Evidently adapters. The core
   validation protocol, rules, and drift metrics ship in `2.12.0`.
-- **Testing and security:** property-based and fuzz testing, dtype and timezone
-  edge cases, estimator checks, cross-platform CI, dependency auditing,
+- **Testing and security** (`2.14.0`): property-based and fuzz testing, dtype and
+  timezone edge cases, estimator checks, cross-platform CI, dependency auditing,
   supply-chain review.
 - **Ecosystem readiness:** migration guides, reviewed examples, benchmark
   datasets, case studies, and additional maintainers.
@@ -125,6 +123,7 @@ No new cleaning primitive was added in this phase.
 
 | Version | Theme | Status |
 | --- | --- | --- |
+| `2.13.0` | Reproducibility and operations: versioned contracts, content fingerprints, artifact integrity, structured logging, serving guide | Shipped |
 | `2.12.0` | Validation and statistical drift: rules, PSI/Wasserstein drift, row diagnostics, JSON Lines history | Shipped |
 | `2.11.0` | Large data and performance: chunked transforms, Parquet, benchmark suite | Shipped |
 | `2.10.0` | Production correctness: concurrency-safe reports, precision policies, atomic artifacts, chunked uniqueness | Shipped |

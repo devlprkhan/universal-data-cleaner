@@ -1,7 +1,7 @@
 # Universal Data Cleaner — Production Roadmap
 
-> **Baseline:** `v2.12.0` (published 2026-11-23; provenance verified 2026-12-02).
-> **Current target:** `v2.13.0` — reproducibility and operations (Phase 4).
+> **Baseline:** `v2.13.0` (published 2026-12-02; provenance verified 2026-12-02).
+> **Current target:** `v2.14.0` — testing and security (Phase 5).
 >
 > This roadmap is the working plan. Every version below is a scoped, tested,
 > documented, and verified release — not a wish list.
@@ -317,6 +317,20 @@ Exit criteria:
 - [x] Serving and scheduled batch-processing guidance is documented. (See
       [Serving and batch jobs](/serving/).)
 
+Post-publication verification (2026-12-02, release [v2.13.0](https://github.com/devlprkhan/universal-data-cleaner/releases/tag/v2.13.0),
+published from `main` at `c5a4005`):
+
+| Check | Result |
+| --- | --- |
+| PyPI artifacts | wheel `sha256:c2cd91f3…`, sdist `sha256:6bd665ea…` |
+| PyPI Integrity API | Provenance present for both artifacts; workflow `publish.yml` |
+| `pypi-attestations verify` (wheel) | Passed against `devlprkhan/universal-data-cleaner` |
+| `pypi-attestations verify` (sdist) | Passed against the same repository |
+| GitHub build provenance | An attestation covers each artifact digest |
+| Clean install from PyPI | Fresh venv resolved `2.13.0` from PyPI (pandas 3.1.2, NumPy 2.5.5, scikit-learn 1.9.1, joblib 1.6.0) |
+| `data-cleaner --version` | Reports `data-cleaner 2.13.0` |
+| Installed-wheel smoke test | `transform_with_report` preserved row count and did not mutate the input; content fingerprint, contract version migration/refusal, manifest-integrity failure and opt-out, and a structured `transform.unexpected_columns` event all passed |
+
 ### `2.14.0` — Testing and security
 
 Exit criteria:
@@ -607,6 +621,10 @@ Optional integrations are opt-in extras, never core dependencies.
 
 | Version | Theme | Status |
 | --- | --- | --- |
+| `2.13.0` | Reproducibility and operations: versioned contracts, content fingerprints, artifact integrity, structured logging, serving guide | Shipped |
+| `2.12.0` | Validation and statistical drift: rules, PSI/Wasserstein drift, row diagnostics, JSON Lines history | Shipped |
+| `2.11.0` | Large data and performance: chunked transforms, Parquet, benchmark suite | Shipped |
+| `2.10.0` | Production correctness: concurrency-safe reports, precision policies, atomic artifacts, chunked uniqueness | Shipped |
 | `2.9.1` | Ship merged hardening; prove PyPI and GitHub provenance | Shipped |
 | `2.9.0` | Reliability hardening across contracts, joins, artifacts, clipping, ingestion, and API docs | Shipped |
 | `2.8.0` | Excel ingestion on the same `IngestionReport` model | Shipped |
@@ -624,13 +642,13 @@ See the [changelog](https://github.com/devlprkhan/universal-data-cleaner/blob/ma
 
 ## 11. Current step
 
-**Current release: `2.12.0`** — shipped on 2026-11-23 and provenance-verified on
-2026-12-02. See the verification table in section 5.
+**Current release: `2.13.0`** — shipped on 2026-12-02 and provenance-verified the
+same day. See the verification table in section 5.
 
-**Next release: `2.13.0`** — Phase 4, reproducibility and operations: versioned
-contracts with migration rules, exact content-integrity fingerprints, artifact
-integrity verification, structured logging with stable error categories, and
-serving / scheduled-batch guidance.
+**Next release: `2.14.0`** — Phase 5, testing and security: property-based and
+fuzz tests, dtype and timezone edge cases, serialization-corruption tests,
+scikit-learn estimator checks, cross-platform CI, and dependency and
+supply-chain review.
 
 The strategic rule stands: **do not add another twenty cleaning capabilities.
 Prove that the capabilities already shipped behave reliably under demanding
