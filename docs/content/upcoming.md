@@ -18,6 +18,10 @@ exact content-integrity fingerprint alongside the existing summary fingerprint,
 artifact integrity verification, structured logging with stable error categories,
 and serving and scheduled-batch guidance.
 
+The exact content-integrity fingerprint has landed on `main` as
+`content_fingerprint()` and `assert_content_stable()`; the remaining `2.13.0`
+items are still in progress.
+
 `2.12.0` shipped on 2026-11-23; its PyPI and GitHub provenance was verified on
 2026-12-02, and a clean install from PyPI works. `2.11.0` shipped on 2026-11-13
 with provenance for both the wheel and the sdist. `2.10.0` shipped the same way
@@ -31,7 +35,7 @@ attestation workflow, so it correctly has no provenance.
 | `2.10.0` | Production correctness | Shipped |
 | `2.11.0` | Large data and performance | Shipped |
 | `2.12.0` | Validation and statistical drift | Shipped |
-| `2.13.0` | Reproducibility and operations | Next |
+| `2.13.0` | Reproducibility and operations | In progress |
 | `2.14.0` | Testing and security | Planned |
 | `3.0.0` | Ecosystem readiness | Conditional |
 
@@ -42,7 +46,8 @@ long after the batch that produced them:
 
 - explicit contract versions, with documented and tested migration rules;
 - an exact content-integrity fingerprint that complements the existing
-  schema-and-statistics summary fingerprint;
+  schema-and-statistics summary fingerprint (landed as `content_fingerprint()`
+  and `assert_content_stable()`);
 - artifact integrity verification on load;
 - structured logging with stable, documented error categories;
 - documented serving and scheduled batch-processing patterns.
