@@ -12,17 +12,17 @@ The decision to prioritise hardening over new features is recorded in
 
 ## Current focus
 
-**`2.12.0` — validation and statistical drift.** This release extends the
-validation layer with cross-column, conditional, and grouped rules, adds PSI and
-Wasserstein drift against a reusable reference profile, keeps failing-row
-diagnostics bounded and privacy-safe, and adds a JSON Lines report sink for
-historical batch comparison.
+**`2.13.0` — reproducibility and operations.** This release makes artifacts and
+contracts self-describing: explicit contract versions with migration rules, an
+exact content-integrity fingerprint alongside the existing summary fingerprint,
+artifact integrity verification, structured logging with stable error categories,
+and serving and scheduled-batch guidance.
 
-`2.11.0` shipped on 2026-11-13 with provenance for both the wheel and the sdist;
-`gh attestation verify` passes against `publish.yml@refs/tags/v2.11.0`, and a
-clean install from PyPI works. `2.10.0` shipped the same way on 2026-11-12.
-`2.9.1` was the first attested release. `2.9.0` predates the attestation
-workflow, so it correctly has no provenance.
+`2.12.0` shipped on 2026-11-23; its PyPI and GitHub provenance was verified on
+2026-12-02, and a clean install from PyPI works. `2.11.0` shipped on 2026-11-13
+with provenance for both the wheel and the sdist. `2.10.0` shipped the same way
+on 2026-11-12. `2.9.1` was the first attested release. `2.9.0` predates the
+attestation workflow, so it correctly has no provenance.
 
 ## Version sequence
 
@@ -30,10 +30,27 @@ workflow, so it correctly has no provenance.
 | --- | --- | --- |
 | `2.10.0` | Production correctness | Shipped |
 | `2.11.0` | Large data and performance | Shipped |
-| `2.12.0` | Validation and statistical drift | Next |
-| `2.13.0` | Reproducibility and operations | Planned |
+| `2.12.0` | Validation and statistical drift | Shipped |
+| `2.13.0` | Reproducibility and operations | Next |
 | `2.14.0` | Testing and security | Planned |
 | `3.0.0` | Ecosystem readiness | Conditional |
+
+## `2.13.0` — Reproducibility and operations
+
+This release is scoped to making a fitted cleaner and its artifacts verifiable
+long after the batch that produced them:
+
+- explicit contract versions, with documented and tested migration rules;
+- an exact content-integrity fingerprint that complements the existing
+  schema-and-statistics summary fingerprint;
+- artifact integrity verification on load;
+- structured logging with stable, documented error categories;
+- documented serving and scheduled batch-processing patterns.
+
+Already shipped early, and tracked here only for the phase record: the
+`JsonlReportSink` report-sink interface and JSON Lines reference implementation
+(`2.12.0`), aggregated batch reports (`2.11.0`), and atomic, runtime-compatible
+artifact persistence (`2.10.0`).
 
 ## `2.12.0` — Validation and statistical drift
 
@@ -91,8 +108,6 @@ No new cleaning primitive was added in this phase.
 
 - **Validation integrations:** optional Pandera and Evidently adapters. The core
   validation protocol, rules, and drift metrics ship in `2.12.0`.
-- **Reproducibility and operations:** contract versions and migrations, exact
-  content fingerprints, artifact integrity, structured logging, serving guidance.
 - **Testing and security:** property-based and fuzz testing, dtype and timezone
   edge cases, estimator checks, cross-platform CI, dependency auditing,
   supply-chain review.
@@ -103,6 +118,7 @@ No new cleaning primitive was added in this phase.
 
 | Version | Theme | Status |
 | --- | --- | --- |
+| `2.12.0` | Validation and statistical drift: rules, PSI/Wasserstein drift, row diagnostics, JSON Lines history | Shipped |
 | `2.11.0` | Large data and performance: chunked transforms, Parquet, benchmark suite | Shipped |
 | `2.10.0` | Production correctness: concurrency-safe reports, precision policies, atomic artifacts, chunked uniqueness | Shipped |
 | `2.9.1` | Ship merged hardening; prove PyPI and GitHub provenance | Shipped |
