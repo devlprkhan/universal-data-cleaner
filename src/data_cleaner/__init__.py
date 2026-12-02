@@ -23,6 +23,7 @@ from .artifacts import (
 from .cleaner import ArtifactCompatibilityError, DataCleaner
 from .config import CleanerConfig
 from .contract import (
+    CONTRACT_VERSION,
     ColumnSpec,
     Contract,
     DataContract,
@@ -36,6 +37,12 @@ from .drift import (
     DriftPolicy,
     DriftProfile,
     compare_distributions,
+)
+from .errors import (
+    ArtifactError,
+    ArtifactIntegrityError,
+    ContractVersionError,
+    DataCleanerError,
 )
 from .ingestion import (
     IngestionError,
@@ -96,7 +103,10 @@ from .validation import (
 )
 
 __all__ = [
+    "CONTRACT_VERSION",
     "ArtifactCompatibilityError",
+    "ArtifactError",
+    "ArtifactIntegrityError",
     "CleanerConfig",
     "CleanerReport",
     "CleaningDecision",
@@ -105,7 +115,9 @@ __all__ = [
     "Condition",
     "ConditionalRule",
     "Contract",
+    "ContractVersionError",
     "DataCleaner",
+    "DataCleanerError",
     "DataContract",
     "DeduplicationReport",
     "DistributionDriftReport",

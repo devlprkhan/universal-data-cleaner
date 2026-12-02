@@ -345,6 +345,44 @@ def assert_content_stable(
         )
 
 
+#: Format tag for the manifest integrity digest.
+_INTEGRITY_FORMAT = b"udc-artifact-integrity-v1"
+
+
+def _manifest_digest(manifest: dict[str, object]) -> str:
+    """Digest a manifest's canonical JSON, excluding the integrity record."""
+    body = {key: value for key, value in manifest.items() if key != "integrity"}
+    encoded = json.dumps(
+        body,
+        sort_keys=True,
+        separators=(",", ":"),
+        default=_json_default,
+    )
+    hasher = hashlib.sha256()
+    hasher.update(_INTEGRITY_FORMAT)
+    hasher.update(encoded.encode("utf-8"))
+    return hasher.hexdigest()
+
+
+def _artifact_integrity(manifest: dict[str, object]) -> dict[str, str]:
+    """Build the integrity record embedded in a saved artifact manifest."""
+    return {
+        "algorithm": "sha256",
+        "scope": "manifest",
+        "digest": _manifest_digest(manifest),
+    }
+
+
+def _verify_artifact_integrity(manifest: dict[str, object]) -> bool:
+    """Return ``True`` when the manifest matches its embedded digest."""
+    record = manifest.get("integrity")
+    if not isinstance(record, dict):
+        return False
+    if record.get("algorithm") != "sha256" or record.get("scope") != "manifest":
+        return False
+    return compare_fingerprints(str(record.get("digest")), _manifest_digest(manifest))
+
+
 def compare_fingerprints(left: str, right: str) -> bool:
     """Return ``True`` when two fingerprints are identical."""
     return left == right

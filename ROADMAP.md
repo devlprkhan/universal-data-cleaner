@@ -300,15 +300,22 @@ was wrong. See [ADR 0003](/adr/0003-contract-observed-dtypes/).
 
 Exit criteria:
 
-- [ ] Contracts have explicit versions and documented migration rules.
+- [x] Contracts have explicit versions and documented migration rules. (Shipped as
+      `CONTRACT_VERSION` with `ContractVersionError`; see
+      [ADR 0004](/adr/0004-versioned-contracts/).)
 - [x] An exact content-integrity fingerprint complements the summary fingerprint.
       (Shipped as `content_fingerprint()` and `assert_content_stable()`.)
-- [ ] Artifact integrity and runtime compatibility policies are verified.
-- [ ] Structured logging and stable error categories exist.
+- [x] Artifact integrity and runtime compatibility policies are verified. (Runtime
+      compatibility shipped in `2.10.0`; manifest digests are verified on load
+      in `2.13.0`. See [ADR 0005](/adr/0005-artifact-integrity/).)
+- [x] Structured logging and stable error categories exist. (Shipped as
+      `DataCleanerError.category` and `record.data_cleaner` events; see
+      [ADR 0006](/adr/0006-error-categories-and-events/).)
 - [x] A report-sink interface ships with a JSON Lines implementation. (Shipped
       early in `2.12.0` as `JsonlReportSink`; kept here so the phase record is
       complete.)
-- [ ] Serving and scheduled batch-processing guidance is documented.
+- [x] Serving and scheduled batch-processing guidance is documented. (See
+      [Serving and batch jobs](/serving/).)
 
 ### `2.14.0` — Testing and security
 
@@ -451,17 +458,17 @@ This remains an extensible validation layer, not a Pandera replacement.
 
 ### Phase 4 — Reproducibility and operational integration (P2)
 
-- [ ] Explicit contract versions and migration rules.
+- [x] Explicit contract versions and migration rules (shipped in `2.13.0`).
 - [x] Exact content fingerprints (shipped in `2.13.0`).
-- [ ] Artifact integrity verification.
+- [x] Artifact integrity verification (shipped in `2.13.0`).
 - [x] Runtime compatibility policies (shipped in Phase 1 / `2.10.0`).
 - [x] Atomic artifact persistence (shipped in Phase 1 / `2.10.0`).
 - [x] Aggregated batch reports (shipped in `2.11.0` as `combine_drift_reports()`).
 - [x] Report-sink interface with JSON Lines as the reference implementation
       (shipped in `2.12.0` as `JsonlReportSink`).
-- [ ] Structured logging and stable error categories.
+- [x] Structured logging and stable error categories (shipped in `2.13.0`).
 - [ ] Optional metrics integration.
-- [ ] Serving and scheduled batch-processing documentation.
+- [x] Serving and scheduled batch-processing documentation (shipped in `2.13.0`).
 
 ### Phase 5 — Testing and security hardening (P1/P2)
 

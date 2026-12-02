@@ -25,8 +25,10 @@ from urllib.parse import urlsplit, urlunsplit
 import numpy as np
 import pandas as pd
 
+from ._logging import log_event
 from ._roles import _ROLE_TO_KIND, _normalize_kind, _series_kind
 from .contract import ColumnSpec, DataContract
+from .errors import DataCleanerError
 
 LOGGER = logging.getLogger(__name__)
 
@@ -241,8 +243,10 @@ class IngestionReport:
             raise IngestionError(f"{message}:\n{self.summary()}", self)
 
 
-class IngestionError(ValueError):
+class IngestionError(DataCleanerError, ValueError):
     """Raised when ingestion finds error-severity issues and policy is ``raise``."""
+
+    category = "ingestion"
 
     def __init__(self, message: str, report: IngestionReport) -> None:
         super().__init__(message)
@@ -925,11 +929,16 @@ def _ingest_frame(
             report,
         )
     if on_error == "warn" and not report.findings.empty:
-        LOGGER.warning(
-            "%s ingestion issues for %s:\n%s",
-            format_name,
-            report.location,
-            report.summary(),
+        log_event(
+            LOGGER,
+            logging.WARNING,
+            "ingestion.issues",
+            (
+                f"{format_name} ingestion issues for {report.location}:\n"
+                f"{report.summary()}"
+            ),
+            format=format_name,
+            findings=len(report.findings),
         )
     return result, report
 

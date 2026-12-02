@@ -176,7 +176,22 @@ dependency.
 
 ## Artifacts and fingerprints
 
+`CONTRACT_VERSION` is the current serialized-contract version. It is `1` for the
+payload shape documented in [Contracts & drift](/contracts/).
+
+::: data_cleaner.ArtifactError
+
 ::: data_cleaner.ArtifactCompatibilityError
+
+::: data_cleaner.ArtifactIntegrityError
+
+::: data_cleaner.ContractVersionError
+
+::: data_cleaner.DataCleanerError
+
+::: data_cleaner.content_fingerprint
+
+::: data_cleaner.assert_content_stable
 
 ::: data_cleaner.fingerprint_dataframe
 

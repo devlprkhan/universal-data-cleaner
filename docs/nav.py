@@ -81,6 +81,7 @@ DOCS = Section(
                 Item("Validation & joins", "validation-joins"),
                 Item("ML split audit", "ml-split-audit"),
                 Item("Production guide", "production"),
+                Item("Serving & batch", "serving"),
                 Item("Performance", "performance"),
             ],
         ),
@@ -106,6 +107,18 @@ DOCS = Section(
                 Item(
                     "Observed contract dtypes",
                     "adr/0003-contract-observed-dtypes",
+                ),
+                Item(
+                    "Versioned contracts",
+                    "adr/0004-versioned-contracts",
+                ),
+                Item(
+                    "Artifact integrity",
+                    "adr/0005-artifact-integrity",
+                ),
+                Item(
+                    "Error categories & events",
+                    "adr/0006-error-categories-and-events",
                 ),
             ],
         ),

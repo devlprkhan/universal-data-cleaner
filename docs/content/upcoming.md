@@ -18,9 +18,8 @@ exact content-integrity fingerprint alongside the existing summary fingerprint,
 artifact integrity verification, structured logging with stable error categories,
 and serving and scheduled-batch guidance.
 
-The exact content-integrity fingerprint has landed on `main` as
-`content_fingerprint()` and `assert_content_stable()`; the remaining `2.13.0`
-items are still in progress.
+All `2.13.0` scope has landed on `main`; release verification and publication are
+in progress.
 
 `2.12.0` shipped on 2026-11-23; its PyPI and GitHub provenance was verified on
 2026-12-02, and a clean install from PyPI works. `2.11.0` shipped on 2026-11-13
@@ -35,7 +34,7 @@ attestation workflow, so it correctly has no provenance.
 | `2.10.0` | Production correctness | Shipped |
 | `2.11.0` | Large data and performance | Shipped |
 | `2.12.0` | Validation and statistical drift | Shipped |
-| `2.13.0` | Reproducibility and operations | In progress |
+| `2.13.0` | Reproducibility and operations | Complete |
 | `2.14.0` | Testing and security | Planned |
 | `3.0.0` | Ecosystem readiness | Conditional |
 
@@ -44,13 +43,16 @@ attestation workflow, so it correctly has no provenance.
 This release is scoped to making a fitted cleaner and its artifacts verifiable
 long after the batch that produced them:
 
-- explicit contract versions, with documented and tested migration rules;
+- explicit contract versions, with documented and tested migration rules
+  (`CONTRACT_VERSION`, `ContractVersionError`);
 - an exact content-integrity fingerprint that complements the existing
-  schema-and-statistics summary fingerprint (landed as `content_fingerprint()`
-  and `assert_content_stable()`);
-- artifact integrity verification on load;
-- structured logging with stable, documented error categories;
-- documented serving and scheduled batch-processing patterns.
+  schema-and-statistics summary fingerprint (`content_fingerprint()` and
+  `assert_content_stable()`);
+- artifact integrity verification on load (`ArtifactIntegrityError`);
+- structured logging with stable, documented error categories
+  (`record.data_cleaner`, `DataCleanerError.category`);
+- documented serving and scheduled batch-processing patterns
+  ([Serving and batch jobs](/serving/)).
 
 Already shipped early, and tracked here only for the phase record: the
 `JsonlReportSink` report-sink interface and JSON Lines reference implementation

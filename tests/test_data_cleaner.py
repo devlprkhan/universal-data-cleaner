@@ -20,10 +20,13 @@ from sklearn.preprocessing import OneHotEncoder
 
 import data_cleaner
 from data_cleaner import (
+    CONTRACT_VERSION,
     ArtifactCompatibilityError,
+    ArtifactIntegrityError,
     CleanerConfig,
     CleaningDecision,
     ColumnSpec,
+    ContractVersionError,
     DataCleaner,
     DataContract,
     DriftReport,
@@ -39,6 +42,15 @@ from data_cleaner import (
     fingerprint_dataframe,
     profile_dataframe,
 )
+
+
+def _export_sort_key(name: str) -> tuple[int, str]:
+    """Mirror ruff's isort-style ``__all__`` order: constants, classes, functions."""
+    if name.isupper():
+        return (0, name)
+    if name[0].isupper():
+        return (1, name)
+    return (2, name)
 
 
 def sample_data(seed: int = 7) -> pd.DataFrame:
@@ -397,6 +409,25 @@ class ContractTests(unittest.TestCase):
         self.assertEqual(restored.to_dict(), contract.to_dict())
         self.assertTrue(restored.strict)
         self.assertEqual(restored.spec_for("age").role, "numeric")  # type: ignore[union-attr]
+
+    def test_contract_version_is_serialized_and_migrated(self) -> None:
+        contract = DataContract(columns=(ColumnSpec("a"),))
+        payload = contract.to_dict()
+        self.assertEqual(payload["version"], CONTRACT_VERSION)
+
+        legacy = {key: value for key, value in payload.items() if key != "version"}
+        restored = DataContract.from_dict(legacy)
+        self.assertEqual(restored.version, CONTRACT_VERSION)
+        self.assertEqual(restored, contract)
+
+    def test_newer_contract_version_is_refused(self) -> None:
+        with self.assertRaises(ContractVersionError) as ctx:
+            DataContract.from_dict({"version": CONTRACT_VERSION + 1, "columns": []})
+        self.assertEqual(ctx.exception.category, "contract_version")
+        self.assertIsInstance(ctx.exception, ValueError)
+
+        with self.assertRaises(ContractVersionError):
+            DataContract(columns=(), version=CONTRACT_VERSION + 1)
 
     def test_invalid_spec_is_rejected(self) -> None:
         with self.assertRaises(ValueError):
@@ -769,6 +800,7 @@ class PackageTests(unittest.TestCase):
             "CleaningDecision",
             "ColumnSpec",
             "Contract",
+            "ContractVersionError",
             "DataCleaner",
             "DataContract",
             "DeduplicationReport",
@@ -802,9 +834,16 @@ class PackageTests(unittest.TestCase):
             self.assertTrue(hasattr(data_cleaner, name), name)
         self.assertRegex(data_cleaner.__version__, r"^\d+\.\d+\.\d+")
 
+    def test_error_categories_are_stable(self) -> None:
+        self.assertEqual(ArtifactCompatibilityError.category, "artifact_compatibility")
+        self.assertEqual(ArtifactIntegrityError.category, "artifact_integrity")
+        self.assertEqual(ContractVersionError.category, "contract_version")
+        self.assertIsInstance(ContractVersionError("x"), ValueError)
+        self.assertIsInstance(ArtifactCompatibilityError("x"), RuntimeError)
+
     def test_all_exports_are_sorted_unique_and_importable(self) -> None:
         names = list(data_cleaner.__all__)
-        self.assertEqual(names, sorted(names))
+        self.assertEqual(names, sorted(names, key=_export_sort_key))
         self.assertEqual(len(names), len(set(names)))
         for name in names:
             self.assertTrue(hasattr(data_cleaner, name), name)
@@ -1061,13 +1100,79 @@ class ProductionHardeningTests(unittest.TestCase):
             payload["manifest"]["environment"]["pandas"] = "1.5.0"
             joblib.dump(payload, path, compress=3)
 
+            # The environment was edited on purpose, so the manifest digest no
+            # longer matches; this test targets the environment check only.
             with self.assertLogs("data_cleaner.cleaner", level="WARNING") as logs:
-                restored = DataCleaner.load(path)
+                restored = DataCleaner.load(path, verify_integrity=False)
             self.assertTrue(any("pandas" in line for line in logs.output))
             self.assertIsInstance(restored, DataCleaner)
 
             with self.assertRaises(ArtifactCompatibilityError):
-                DataCleaner.load(path, strict_environment=True)
+                DataCleaner.load(path, strict_environment=True, verify_integrity=False)
+
+
+class ArtifactIntegrityTests(unittest.TestCase):
+    def _fitted_cleaner(self) -> DataCleaner:
+        return DataCleaner(sample_config()).fit(sample_data().drop(columns=["Target"]))
+
+    def test_saved_artifact_embeds_and_verifies_integrity(self) -> None:
+        cleaner = self._fitted_cleaner()
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "cleaner.joblib"
+            cleaner.save(path)
+            payload = joblib.load(path)
+            integrity = payload["manifest"]["integrity"]
+            self.assertEqual(integrity["algorithm"], "sha256")
+            self.assertEqual(integrity["scope"], "manifest")
+
+            restored = DataCleaner.load(path)
+            restored_integrity = restored.artifact_manifest()["integrity"]
+            assert isinstance(restored_integrity, dict)
+            self.assertEqual(restored_integrity["digest"], integrity["digest"])
+
+    def test_tampered_manifest_is_refused(self) -> None:
+        cleaner = self._fitted_cleaner()
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "cleaner.joblib"
+            cleaner.save(path)
+            payload = joblib.load(path)
+            payload["manifest"]["fitted"]["n_samples"] = 999
+            joblib.dump(payload, path, compress=3)
+
+            with self.assertRaises(ArtifactIntegrityError) as ctx:
+                DataCleaner.load(path)
+            self.assertEqual(ctx.exception.category, "artifact_integrity")
+
+            skipped = DataCleaner.load(path, verify_integrity=False)
+            self.assertIsInstance(skipped, DataCleaner)
+
+    def test_artifact_without_integrity_warns(self) -> None:
+        cleaner = self._fitted_cleaner()
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "cleaner.joblib"
+            cleaner.save(path)
+            payload = joblib.load(path)
+            del payload["manifest"]["integrity"]
+            joblib.dump(payload, path, compress=3)
+
+            with self.assertLogs("data_cleaner.cleaner", level="WARNING") as logs:
+                restored = DataCleaner.load(path)
+            self.assertTrue(any("integrity" in line for line in logs.output))
+            self.assertIsInstance(restored, DataCleaner)
+
+    def test_structured_logging_carries_a_stable_event(self) -> None:
+        cleaner = self._fitted_cleaner()
+        frame = sample_data().drop(columns=["Target"])
+        with self.assertLogs("data_cleaner.cleaner", level="WARNING") as logs:
+            cleaner.transform_with_report(frame.assign(extra="e"))
+        payloads = [
+            record.data_cleaner
+            for record in logs.records
+            if hasattr(record, "data_cleaner")
+        ]
+        self.assertIn(
+            "transform.unexpected_columns", {item["event"] for item in payloads}
+        )
 
 
 class ChunkedTransformTests(unittest.TestCase):
