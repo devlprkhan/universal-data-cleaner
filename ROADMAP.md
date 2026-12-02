@@ -298,7 +298,8 @@ The transform output is correct; only the contract-drift finding is wrong.
 Exit criteria:
 
 - [ ] Contracts have explicit versions and documented migration rules.
-- [ ] An exact content-integrity fingerprint complements the summary fingerprint.
+- [x] An exact content-integrity fingerprint complements the summary fingerprint.
+      (Shipped as `content_fingerprint()` and `assert_content_stable()`.)
 - [ ] Artifact integrity and runtime compatibility policies are verified.
 - [ ] Structured logging and stable error categories exist.
 - [x] A report-sink interface ships with a JSON Lines implementation. (Shipped
@@ -448,7 +449,7 @@ This remains an extensible validation layer, not a Pandera replacement.
 ### Phase 4 — Reproducibility and operational integration (P2)
 
 - [ ] Explicit contract versions and migration rules.
-- [ ] Exact content fingerprints.
+- [x] Exact content fingerprints (shipped in `2.13.0`).
 - [ ] Artifact integrity verification.
 - [x] Runtime compatibility policies (shipped in Phase 1 / `2.10.0`).
 - [x] Atomic artifact persistence (shipped in Phase 1 / `2.10.0`).
