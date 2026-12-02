@@ -102,6 +102,12 @@ learned column.
 Identifier and text columns are allowed to arrive as either numeric-looking or
 object dtype; that is not reported as `dtype_change`.
 
+An inferred contract records the kind each column actually arrived with at fit
+time, not the role-derived kind. A column declared through `datetime_columns`
+that is supplied as date-like text therefore validates without a `dtype_change`
+finding, while the cleaner still parses it and expands calendar features. Set
+`dtype` explicitly on a hand-written `ColumnSpec` to pin the expected input kind.
+
 ## Drift policy
 
 ```python

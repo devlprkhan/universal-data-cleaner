@@ -287,11 +287,14 @@ published from `main` at `e31a07f`):
 | `data-cleaner --version` | Reports `data-cleaner 2.12.0` |
 | Installed-wheel smoke test | `transform_with_report` preserved row count and did not mutate the input; missing indicator, distribution drift, rule validation, and JSON Lines sink round-trip passed |
 
-The smoke test surfaced one defect to fix in `2.13.0`: when a column is declared
-with `datetime_columns`, the fitted contract records the *cleaned* kind
-(`datetime`), so `transform_with_report()` on the same raw string input reports a
+The smoke test surfaced one defect, fixed in `2.13.0`: when a column is declared
+with `datetime_columns`, the fitted contract recorded the *cleaned* kind
+(`datetime`), so `transform_with_report()` on the same raw string input reported a
 false-positive `dtype_change` ("changed kind from datetime to categorical").
-The transform output is correct; only the contract-drift finding is wrong.
+Inferred contracts now record the kind the column actually arrived with and the
+check prefers an explicit `dtype` over the role, so date-like text validates
+cleanly. The transform output was always correct; only the contract-drift finding
+was wrong. See [ADR 0003](/adr/0003-contract-observed-dtypes/).
 
 ### `2.13.0` — Reproducibility and operations
 

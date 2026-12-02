@@ -255,6 +255,29 @@ class ContractTests(unittest.TestCase):
         report = cleaner.drift_report()
         self.assertIn("unexpected_column", set(report["check"]))
 
+    def test_datetime_column_declared_as_text_reports_no_dtype_drift(self) -> None:
+        frame = pd.DataFrame({"joined": ["2020-01-01", "2020-06-15", None]})
+        cleaner = DataCleaner(CleanerConfig(datetime_columns=("joined",))).fit(frame)
+        contract = cleaner.fitted_contract()
+        assert contract is not None
+        spec = contract.spec_for("joined")
+        assert spec is not None
+        self.assertEqual(spec.role, "datetime")
+        self.assertEqual(spec.dtype, "categorical")
+
+        cleaned, report = cleaner.transform_with_report(frame)
+        self.assertEqual(len(cleaned), len(frame))
+        self.assertNotIn("dtype_change", set(report.findings["check"]))
+
+    def test_inferred_contract_still_reports_a_real_dtype_change(self) -> None:
+        frame = pd.DataFrame({"amount": [1.0, 2.0, 3.0]})
+        cleaner = DataCleaner(CleanerConfig(numeric_columns=("amount",))).fit(frame)
+
+        _, report = cleaner.transform_with_report(
+            pd.DataFrame({"amount": ["not-a-number", "still-not"]})
+        )
+        self.assertIn("dtype_change", set(report.findings["check"]))
+
     def test_id_role_is_not_numeric_imputed_or_capped(self) -> None:
         frame = pd.DataFrame(
             {"customer_id": [1001, 1002, 9_999_999], "amount": [10.0, 20.0, 30.0]}
