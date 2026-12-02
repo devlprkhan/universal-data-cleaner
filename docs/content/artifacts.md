@@ -50,6 +50,7 @@ The manifest contains:
 - the input schema and output columns
 - fitted state and the decision log
 - an optional training fingerprint
+- a digest of the manifest itself, so `load()` can detect later edits
 - a UTC timestamp
 
 Use `include_fingerprint=True` when you want lineage without storing the data.
@@ -97,6 +98,33 @@ restored = DataCleaner.load(
 
 `verify_version=False` skips the compatibility check entirely. Artifacts are
 restored with `joblib`, which uses pickle; only load files you trust.
+
+### Manifest integrity
+
+`save()` also stores a digest of the manifest inside the artifact. On load, the
+manifest is re-canonicalized and compared; a mismatch means the embedded
+metadata was altered after it was written:
+
+```python
+from data_cleaner import ArtifactIntegrityError
+
+try:
+    restored = DataCleaner.load("artifacts/data_cleaner.joblib")
+except ArtifactIntegrityError as exc:
+    logger.error("artifact rejected: %s", exc)
+```
+
+This detects accidental or deliberate edits to the embedded manifest — config,
+contract, environment versions, decision log, and fingerprint. It is not a
+signature: an attacker who can rewrite the pickle can also rewrite the digest.
+Treat it as an integrity check for storage and transfer, and keep artifacts in
+a controlled location.
+
+Artifacts written before integrity digests existed still load. With
+`verify_integrity=True` (the default) `load()` logs an `artifact.integrity_missing`
+warning instead of failing, so upgrades do not break existing deployments. Pass
+`verify_integrity=False` to load a knowingly modified artifact without the
+check.
 
 ### Why the library still uses joblib
 
@@ -181,7 +209,10 @@ manifest = cleaner.to_manifest(X_train, include_fingerprint=True)
 
 - The package version is exposed as `data_cleaner.__version__`.
 - The artifact format version is separate and remains `2` for the 2.x line.
-- `load()` checks the artifact version by default.
+- Serialized contracts carry their own `version` (`CONTRACT_VERSION`) and migrate
+  older payloads on read.
+- `load()` checks the artifact version and the embedded manifest digest by
+  default.
 - A contract or configuration change can change the manifest without changing
   the artifact format.
 

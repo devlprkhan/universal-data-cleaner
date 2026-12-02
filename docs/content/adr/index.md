@@ -12,6 +12,9 @@ context, the decision, and its consequences.
 | [0001](/adr/0001-production-hardening-strategy/) | Prioritize production hardening over new data primitives | Accepted |
 | [0002](/adr/0002-exact-content-fingerprints/) | Exact content fingerprints alongside summary fingerprints | Accepted |
 | [0003](/adr/0003-contract-observed-dtypes/) | Inferred contracts record the observed input kind | Accepted |
+| [0004](/adr/0004-versioned-contracts/) | Versioned contracts with explicit migrations | Accepted |
+| [0005](/adr/0005-artifact-integrity/) | Artifact manifest integrity verification | Accepted |
+| [0006](/adr/0006-error-categories-and-events/) | Stable error categories and structured log events | Accepted |
 
 ## When to add an ADR
 

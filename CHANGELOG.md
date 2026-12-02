@@ -7,6 +7,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [2.13.0] - 2026-12-02
+
 ### Added
 
 - `content_fingerprint()` adds an exact, order-sensitive SHA-256 over a frame's
@@ -17,9 +19,39 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - `assert_content_stable()` mirrors `assert_schema_stable()` for content
   fingerprints. The encoding is tagged `udc-content-v1` so a future format
   change is explicit.
+- Serialized contracts now carry an explicit `version`, exported as
+  `CONTRACT_VERSION`. `DataContract.from_dict()` and `from_json()` migrate older
+  payloads (including unversioned ones) in memory and raise the new
+  `ContractVersionError` when a payload was written by a newer release.
+- `DataCleaner.save()` embeds a SHA-256 digest of the manifest in the artifact,
+  and `DataCleaner.load(verify_integrity=True)` verifies it by default, raising
+  `ArtifactIntegrityError` when the metadata was modified after saving.
+  Artifacts written before this release still load with an
+  `artifact.integrity_missing` warning; pass `verify_integrity=False` to load a
+  knowingly modified artifact.
+- Public exception types with stable, machine-readable categories:
+  `DataCleanerError`, `ArtifactError`, `ArtifactCompatibilityError`,
+  `ArtifactIntegrityError`, `ContractVersionError`, and `IngestionError`. Each
+  exposes a `category` class attribute, and the existing `ValueError` /
+  `RuntimeError` bases are preserved.
+- Notable operations now emit structured log events. Each record carries a
+  `data_cleaner` attribute with an `event` name and JSON-friendly fields
+  (`cleaner.fitted`, `contract.drift_detected`, `transform.unexpected_columns`,
+  `artifact.*`, `numeric.*`, `ingestion.issues`), so JSON formatters and alerts
+  do not need to parse messages.
+- `docs/content/serving.md` documents online serving and scheduled batch jobs,
+  including loading once per process, concurrent-safe reporting, CLI exit codes,
+  and canary artifact rollouts. See [ADR 0004](/adr/0004-versioned-contracts/),
+  [ADR 0005](/adr/0005-artifact-integrity/), and
+  [ADR 0006](/adr/0006-error-categories-and-events/).
 
 ### Changed
 
+- `ArtifactCompatibilityError` is now exported from `data_cleaner` and defined
+  alongside the other package errors; catching it from the previous location
+  continues to work because the class hierarchy is unchanged.
+- The manifest gains an `integrity` block. Tools that compare manifests
+  byte-for-byte should ignore that field or recompute the digest.
 - The documentation site is now the `docs/` generator, published at the repository
   root. The MkDocs site under `docs/` and `mkdocs.yml` are retired. The API
   reference is generated from the package docstrings at build time.

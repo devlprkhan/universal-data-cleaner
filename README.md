@@ -31,6 +31,7 @@ The docs site is the central reference. This README is the short entry point.
 | [ML split audit](https://devlprkhan.github.io/universal-data-cleaner/ml-split-audit/) | Duplicate, group, temporal, and target leakage |
 | [Artifacts & reproducibility](https://devlprkhan.github.io/universal-data-cleaner/artifacts/) | Decision log, manifests, fingerprints, save/load |
 | [Production guide](https://devlprkhan.github.io/universal-data-cleaner/production/) | Deployment checklist and failure modes |
+| [Serving & batch](https://devlprkhan.github.io/universal-data-cleaner/serving/) | Online serving, scheduled jobs, artifact rollouts |
 | [Performance and large data](https://devlprkhan.github.io/universal-data-cleaner/performance/) | Benchmarks, memory guidance, chunked workflows |
 | [API reference](https://devlprkhan.github.io/universal-data-cleaner/api/) | Generated from the package docstrings |
 | [Changelog](https://devlprkhan.github.io/universal-data-cleaner/changelog/) | Release notes |
@@ -130,6 +131,10 @@ for the full explanation.
 - train/test split audits for duplicate, group, temporal, and target leakage
 - joblib save / load with atomic writes, manifests, runtime compatibility
   checks, stable summary fingerprints, and exact content fingerprints
+- versioned contract serialization with migration rules, manifest integrity
+  verification on load, and stable error categories
+- structured log events on `record.data_cleaner` for artifact, contract, numeric,
+  and ingestion operations
 - scikit-learn `Pipeline`, `clone`, and `get_feature_names_out` compatibility
 - stable output schema and column order; inputs are never mutated and inference
   rows are never dropped

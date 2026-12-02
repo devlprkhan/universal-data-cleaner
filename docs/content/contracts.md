@@ -197,6 +197,37 @@ DataContract.from_yaml(payload)
 Store the contract next to the fitted cleaner so training and serving agree on
 roles, bounds, and allowed values.
 
+### Contract versions and migrations
+
+Every serialized contract carries an explicit `version` field. The current
+version is exported as `CONTRACT_VERSION`:
+
+```python
+from data_cleaner import CONTRACT_VERSION
+
+payload = contract.to_json()
+payload  # includes '"version": 1'
+```
+
+`DataContract.from_json()` and `from_dict()` accept older payloads, migrate them
+in memory, and raise `ContractVersionError` when a file was written by a newer
+release than the one reading it:
+
+```python
+from data_cleaner import ContractVersionError
+
+try:
+    contract = DataContract.from_json(payload)
+except ContractVersionError as exc:
+    logger.error("contract rejected: %s", exc)
+```
+
+A contract version, an artifact format version, and the package version are
+three different things. The contract version changes only when the stored JSON
+shape changes, not when a cleaner learns new values. Use
+`DataCleaner.save()`/`load()` for the fitted state; the JSON payload remains a
+reviewable, diff-friendly companion.
+
 ## Production tips
 
 - Set `on_drift="raise"` when an unexpected schema change should stop the job.

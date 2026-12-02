@@ -196,6 +196,81 @@ python -m data_cleaner audit incoming.csv \
 `--fail-on-warning`), and `2` means the input or artifact could not be read. See
 [Batch reporting](/reporting/) for all options.
 
+## Structured logs and error categories
+
+Every notable event the library logs carries a machine-readable payload on the
+standard `LogRecord`, under `data_cleaner`:
+
+```python
+import json
+import logging
+
+
+class JsonFormatter(logging.Formatter):
+    def format(self, record):
+        payload = {"level": record.levelname, "message": record.getMessage()}
+        payload.update(getattr(record, "data_cleaner", {}))
+        return json.dumps(payload)
+
+
+logging.basicConfig(handlers=[logging.StreamHandler()], level=logging.INFO)
+for handler in logging.getLogger().handlers:
+    handler.setFormatter(JsonFormatter())
+```
+
+You can then alert on stable event names instead of matching prose:
+
+| Event | Emitted when |
+| --- | --- |
+| `cleaner.fitted` | `fit()` completes |
+| `contract.drift_detected` | a transform finds contract drift |
+| `transform.unexpected_columns` | `strict=False` and upstream adds columns |
+| `artifact.incompatible_loaded` | an artifact is loaded with `allow_incompatible=True` |
+| `artifact.version_warning` | library or artifact versions differ |
+| `artifact.manifest_missing` | the artifact has no embedded manifest |
+| `artifact.integrity_missing` | the manifest predates integrity digests |
+| `artifact.environment_mismatch` | pandas, NumPy, or scikit-learn majors differ |
+| `artifact.decisions_missing` | a manifest has no decision log |
+| `numeric.precision_loss` | large integers cannot round-trip through float |
+| `numeric.integer_fallback` | numeric cleaning falls back to a safe integer path |
+| `ingestion.issues` | `read_csv_safe()` / `read_excel_safe()` reports problems |
+
+The payload only contains column names, counts, versions, and event names — never
+raw cell values.
+
+Library exceptions expose a `category` class attribute, so handlers can branch
+without parsing messages. Existing base classes are preserved:
+
+```python
+from data_cleaner import (
+    ArtifactError,
+    ArtifactIntegrityError,
+    ContractVersionError,
+    DataCleanerError,
+    IngestionError,
+)
+
+try:
+    restored = DataCleaner.load("artifacts/data_cleaner.joblib")
+except ArtifactError as exc:  # base class for artifact failures
+    if exc.category == "artifact_integrity":
+        quarantine(exc)
+    else:
+        raise
+```
+
+| Exception | Category | Also a |
+| --- | --- | --- |
+| `DataCleanerError` | `data_cleaner` | `Exception` |
+| `ContractVersionError` | `contract_version` | `ValueError` |
+| `ArtifactError` | `artifact` | `DataCleanerError` |
+| `ArtifactCompatibilityError` | `artifact_compatibility` | `RuntimeError` |
+| `ArtifactIntegrityError` | `artifact_integrity` | `ArtifactError` |
+| `IngestionError` | `ingestion` | `ValueError` |
+
+Catch `DataCleanerError` for a single boundary, or keep catching `ValueError` /
+`RuntimeError` as before — the hierarchy did not change.
+
 ## Keep the artifact bundle together
 
 ```text
@@ -318,4 +393,5 @@ verified PyPI and GitHub provenance.
 - [Batch reporting](/reporting/)
 - [Validation, joins & dedup](/validation-joins/)
 - [ML split audit](/ml-split-audit/)
+- [Serving and batch jobs](/serving/)
 - [Artifacts & reproducibility](/artifacts/)

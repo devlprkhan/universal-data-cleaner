@@ -19,12 +19,19 @@ from pandas.api import types as ptypes
 from sklearn.base import BaseEstimator, TransformerMixin
 from sklearn.utils.validation import check_is_fitted
 
+from ._logging import log_event
 from ._roles import _series_kind, _stringify_identifier
 from ._version import _ARTIFACT_VERSION, __version__
-from .artifacts import fingerprint_dataframe, package_versions
+from .artifacts import (
+    _artifact_integrity,
+    _verify_artifact_integrity,
+    fingerprint_dataframe,
+    package_versions,
+)
 from .config import CleanerConfig
 from .contract import DataContract, DriftReport
 from .decisions import DECISION_COLUMNS, CleaningDecision
+from .errors import ArtifactCompatibilityError, ArtifactIntegrityError
 
 LOGGER = logging.getLogger(__name__)
 
@@ -33,10 +40,6 @@ _MAX_EXACT_FLOAT_INT = 2**53
 
 #: Runtime dependencies whose major version is checked when loading an artifact.
 _TRACKED_ENVIRONMENT = ("pandas", "numpy", "scikit_learn")
-
-
-class ArtifactCompatibilityError(RuntimeError):
-    """Raised when a saved artifact cannot be loaded by this library version."""
 
 
 def _major_version(version: object) -> int | None:
@@ -211,11 +214,18 @@ class DataCleaner(TransformerMixin, BaseEstimator):
         self.n_samples_fit_ = len(frame)
         self.fitted_at_ = datetime.now(timezone.utc).isoformat()
         if self.config.verbose:
-            LOGGER.info(
-                "DataCleaner fitted on %d rows, %d input columns, %d output columns",
-                len(frame),
-                len(self.feature_names_in_),
-                len(self.columns_),
+            log_event(
+                LOGGER,
+                logging.INFO,
+                "cleaner.fitted",
+                (
+                    f"DataCleaner fitted on {len(frame)} rows, "
+                    f"{len(self.feature_names_in_)} input columns, "
+                    f"{len(self.columns_)} output columns"
+                ),
+                rows=len(frame),
+                input_columns=len(self.feature_names_in_),
+                output_columns=len(self.columns_),
             )
         return self
 
@@ -317,10 +327,15 @@ class DataCleaner(TransformerMixin, BaseEstimator):
         expected = list(self.feature_names_in_)
         extra = [column for column in frame.columns if column not in expected]
         if extra:
-            LOGGER.warning(
-                "Ignoring %d unexpected column(s) at transform time: %s",
-                len(extra),
-                extra,
+            log_event(
+                LOGGER,
+                logging.WARNING,
+                "transform.unexpected_columns",
+                (
+                    f"Ignoring {len(extra)} unexpected column(s) at transform "
+                    f"time: {extra}"
+                ),
+                columns=extra,
             )
         if list(frame.columns) != expected:
             frame = frame.loc[:, expected]
@@ -587,7 +602,14 @@ class DataCleaner(TransformerMixin, BaseEstimator):
         if self.config.on_drift == "raise" and report.has_errors:
             raise ValueError(f"Schema drift detected:\n{report.summary()}")
         if self.config.on_drift in {"raise", "warn"}:
-            LOGGER.warning("Schema drift detected:\n%s", report.summary())
+            log_event(
+                LOGGER,
+                logging.WARNING,
+                "contract.drift_detected",
+                f"Schema drift detected:\n{report.summary()}",
+                findings=len(report.findings),
+                has_errors=report.has_errors,
+            )
 
     def save(self, path: str | Path) -> Path:
         """Persist the fitted cleaner and its manifest as a joblib artifact.
@@ -604,6 +626,7 @@ class DataCleaner(TransformerMixin, BaseEstimator):
         has_fingerprint = getattr(self, "training_fingerprint_", None) is not None
         manifest = self.to_manifest(include_fingerprint=has_fingerprint)
         manifest["created_at"] = created_at
+        manifest["integrity"] = _artifact_integrity(manifest)
         payload = {
             "artifact_version": _ARTIFACT_VERSION,
             "library_version": __version__,
@@ -639,6 +662,7 @@ class DataCleaner(TransformerMixin, BaseEstimator):
         *,
         allow_incompatible: bool = False,
         strict_environment: bool = False,
+        verify_integrity: bool = True,
     ) -> DataCleaner:
         """Load a saved cleaner artifact and restore its manifest.
 
@@ -647,6 +671,11 @@ class DataCleaner(TransformerMixin, BaseEstimator):
         ``allow_incompatible=True`` to load them with a warning, or
         ``verify_version=False`` to skip the compatibility check entirely.
         ``joblib.load`` uses pickle, so only load artifacts you trust.
+
+        The manifest carries a SHA-256 digest over its own canonical JSON. When
+        present, it is verified by default and a mismatch raises
+        :class:`ArtifactIntegrityError`. Pass ``verify_integrity=False`` to skip
+        the check; artifacts saved before this feature log a warning instead.
 
         The manifest records the pandas, NumPy, and scikit-learn versions used
         when the artifact was written. A major-version mismatch logs a warning
@@ -690,34 +719,72 @@ class DataCleaner(TransformerMixin, BaseEstimator):
                     "save with the current version, or pass "
                     "allow_incompatible=True only if you accept the risk."
                 )
-            LOGGER.warning(
-                "Loading incompatible artifact because allow_incompatible=True: %s",
-                reason,
+            log_event(
+                LOGGER,
+                logging.WARNING,
+                "artifact.incompatible_loaded",
+                f"Loading incompatible artifact because "
+                f"allow_incompatible=True: {reason}",
+                reason=reason,
             )
         elif (
             verify_version
             and library_version is not None
             and library_version != __version__
         ):
-            LOGGER.warning(
-                "Artifact was created with library version %s, current version is %s",
-                library_version,
-                __version__,
+            log_event(
+                LOGGER,
+                logging.WARNING,
+                "artifact.version_warning",
+                (
+                    f"Artifact was created with library version "
+                    f"{library_version}, current version is {__version__}"
+                ),
+                artifact_version=library_version,
+                current_version=__version__,
             )
 
         manifest = payload.get("manifest")
         if not isinstance(manifest, dict):
-            LOGGER.warning(
-                "Artifact has no manifest; it was created by an older version"
+            log_event(
+                LOGGER,
+                logging.WARNING,
+                "artifact.manifest_missing",
+                "Artifact has no manifest; it was created by an older version",
             )
             manifest = None
+        elif verify_integrity:
+            if "integrity" in manifest:
+                if not _verify_artifact_integrity(manifest):
+                    raise ArtifactIntegrityError(
+                        "Artifact manifest failed integrity verification. The "
+                        "stored digest does not match the manifest content; the "
+                        "file may have been modified or corrupted. Retrain and "
+                        "save it again, or pass verify_integrity=False only if "
+                        "you accept the risk."
+                    )
+            else:
+                log_event(
+                    LOGGER,
+                    logging.WARNING,
+                    "artifact.integrity_missing",
+                    (
+                        "Artifact has no integrity record; it was created by an "
+                        "older version"
+                    ),
+                )
         cleaner.artifact_manifest_ = manifest
 
         if verify_version and manifest is not None:
             cls._check_environment(manifest, strict=strict_environment)
 
         if not hasattr(cleaner, "decisions_"):
-            LOGGER.warning("Artifact has no decision log; decision_log() will be empty")
+            log_event(
+                LOGGER,
+                logging.WARNING,
+                "artifact.decisions_missing",
+                "Artifact has no decision log; decision_log() will be empty",
+            )
             cleaner.decisions_ = []
         if not hasattr(cleaner, "input_schema_"):
             cleaner.input_schema_ = (
@@ -752,7 +819,13 @@ class DataCleaner(TransformerMixin, BaseEstimator):
                 f"{message}. Retrain and save with the current environment, or "
                 "pass strict_environment=False to load it with a warning."
             )
-        LOGGER.warning(message)
+        log_event(
+            LOGGER,
+            logging.WARNING,
+            "artifact.environment_mismatch",
+            message,
+            mismatches=mismatches,
+        )
 
     def _ensure_fitted(self) -> None:
         check_is_fitted(self, attributes=["columns_"])
@@ -1004,7 +1077,14 @@ class DataCleaner(TransformerMixin, BaseEstimator):
         if policy == "raise":
             raise ValueError(message)
         if policy == "warn":
-            LOGGER.warning(message)
+            log_event(
+                LOGGER,
+                logging.WARNING,
+                "numeric.precision_loss",
+                message,
+                column=column,
+                values=count,
+            )
         if at_fit:
             self._record(
                 column,
@@ -1028,10 +1108,16 @@ class DataCleaner(TransformerMixin, BaseEstimator):
                 if np.isfinite(upper):
                     filled = filled.clip(upper=int(upper))
                 return filled.astype("int64")
-            LOGGER.warning(
-                "Column '%s' was fitted as integer but contains non-integral or "
-                "out-of-range values; falling back to float64 for this batch",
-                column,
+            log_event(
+                LOGGER,
+                logging.WARNING,
+                "numeric.integer_fallback",
+                (
+                    f"Column '{column}' was fitted as integer but contains "
+                    "non-integral or out-of-range values; falling back to "
+                    "float64 for this batch"
+                ),
+                column=column,
             )
 
         lossy = self._lossy_integer_count(series)

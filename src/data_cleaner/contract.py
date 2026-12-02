@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 import re
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Literal
 
@@ -17,10 +17,67 @@ from ._roles import (
     _normalize_role,
     _series_kind,
 )
+from .errors import ContractVersionError
 from .validation import ValidationReport
 
 if TYPE_CHECKING:
     from .config import CleanerConfig
+
+
+#: Current serialized contract format version.
+CONTRACT_VERSION = 1
+
+
+def _migrate_v0_to_v1(payload: dict[str, object]) -> dict[str, object]:
+    """Upgrade an unversioned contract payload to version 1.
+
+    Version 1 only adds the explicit ``version`` field; the column payload is
+    unchanged, so the upgrade is structural and loss-free.
+    """
+    upgraded = dict(payload)
+    upgraded["version"] = 1
+    return upgraded
+
+
+#: Migrations keyed by the version they upgrade *from*.
+_CONTRACT_MIGRATIONS: dict[int, Callable[[dict[str, object]], dict[str, object]]] = {
+    0: _migrate_v0_to_v1,
+}
+
+
+def _coerce_version(value: object) -> int:
+    """Return ``value`` as a contract version integer or raise."""
+    if isinstance(value, bool) or not isinstance(value, (int, str)):
+        raise ContractVersionError(f"Contract version {value!r} is not an integer")
+    try:
+        return int(value)
+    except ValueError as exc:
+        raise ContractVersionError(
+            f"Contract version {value!r} is not an integer"
+        ) from exc
+
+
+def _migrate_contract_payload(payload: dict[str, object]) -> dict[str, object]:
+    """Return ``payload`` upgraded to :data:`CONTRACT_VERSION`."""
+    version = _coerce_version(payload.get("version", 0))
+    if version < 0:
+        raise ContractVersionError(f"Contract version {version} is not supported")
+    if version > CONTRACT_VERSION:
+        raise ContractVersionError(
+            f"Contract version {version} is newer than the supported version "
+            f"{CONTRACT_VERSION}. Upgrade universal-data-cleaner to load it."
+        )
+    migrated = payload
+    while version < CONTRACT_VERSION:
+        migrator = _CONTRACT_MIGRATIONS.get(version)
+        if migrator is None:
+            raise ContractVersionError(
+                f"No migration path from contract version {version} to "
+                f"{CONTRACT_VERSION}"
+            )
+        migrated = migrator(migrated)
+        version = _coerce_version(migrated["version"])
+    return migrated
 
 
 @dataclass(frozen=True, slots=True)
@@ -253,8 +310,20 @@ class DataContract:
 
     columns: tuple[ColumnSpec, ...] = ()
     strict: bool = False
+    version: int = CONTRACT_VERSION
 
     def __post_init__(self) -> None:
+        if not isinstance(self.version, int) or isinstance(self.version, bool):
+            raise ContractVersionError("Contract version must be an integer")
+        if self.version < 0:
+            raise ContractVersionError(
+                f"Contract version {self.version} is not supported"
+            )
+        if self.version > CONTRACT_VERSION:
+            raise ContractVersionError(
+                f"Contract version {self.version} is newer than the supported "
+                f"version {CONTRACT_VERSION}"
+            )
         coerced: list[ColumnSpec] = []
         for item in self.columns:
             if isinstance(item, ColumnSpec):
@@ -496,21 +565,34 @@ class DataContract:
     def to_dict(self) -> dict[str, object]:
         """Return a JSON-serializable representation of the contract."""
         return {
+            "version": self.version,
             "strict": self.strict,
             "columns": [spec.to_dict() for spec in self.columns],
         }
 
     @classmethod
     def from_dict(cls, data: dict[str, object]) -> DataContract:
-        """Rebuild a contract from :meth:`to_dict` output."""
-        raw = data.get("columns") or ()
+        """Rebuild a contract from :meth:`to_dict` output.
+
+        Payloads without a ``version`` are treated as version 0 and migrated.
+        A newer version raises :class:`~data_cleaner.ContractVersionError`
+        instead of being guessed at.
+        """
+        if not isinstance(data, dict):
+            raise TypeError("contract payload must be a dict")
+        payload = _migrate_contract_payload(data)
+        raw = payload.get("columns") or ()
         if not isinstance(raw, (list, tuple)):
             raise TypeError("contract 'columns' must be a list or tuple")
         columns = tuple(
             ColumnSpec.from_dict(item) if isinstance(item, dict) else item
             for item in raw
         )
-        return cls(columns=columns, strict=bool(data.get("strict", False)))
+        return cls(
+            columns=columns,
+            strict=bool(payload.get("strict", False)),
+            version=_coerce_version(payload.get("version", CONTRACT_VERSION)),
+        )
 
     def to_json(self, **kwargs: object) -> str:
         """Serialize the contract to JSON."""
