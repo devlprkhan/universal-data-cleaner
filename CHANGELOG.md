@@ -24,6 +24,14 @@ and the project uses [Semantic Versioning](https://semver.org/).
   root. The MkDocs site under `docs/` and `mkdocs.yml` are retired. The API
   reference is generated from the package docstrings at build time.
 
+### Fixed
+
+- An inferred contract now records the dtype each column actually arrived with
+  instead of the role-derived kind, and contract checks prefer an explicit
+  `dtype` over the role. A `datetime_columns` entry supplied as date-like text no
+  longer reports a false-positive `dtype_change` on every transform batch. See
+  [ADR 0003](/adr/0003-contract-observed-dtypes/).
+
 ## [2.12.0] - 2026-11-23
 
 ### Added

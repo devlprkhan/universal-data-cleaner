@@ -103,6 +103,10 @@ DOCS = Section(
                     "Exact content fingerprints",
                     "adr/0002-exact-content-fingerprints",
                 ),
+                Item(
+                    "Observed contract dtypes",
+                    "adr/0003-contract-observed-dtypes",
+                ),
             ],
         ),
     ],

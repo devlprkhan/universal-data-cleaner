@@ -297,7 +297,11 @@ class DataContract:
                 elif column in config.datetime_columns:
                     role = "datetime"
             series = frame[column]
-            kind = _ROLE_TO_KIND.get(role) if role else _series_kind(series)
+            # Record the kind the column actually arrived as. The role still
+            # governs cleaning, but contract checks run on raw input; storing the
+            # role-derived kind would flag legitimate date-like text (a column
+            # declared through ``datetime_columns``) as drift on every batch.
+            kind = _series_kind(series)
             specs.append(
                 ColumnSpec(
                     name=column,
@@ -365,11 +369,14 @@ class DataContract:
 
             series = frame[spec.name]
             actual_kind = _series_kind(series)
-            expected_kind = (
-                _ROLE_TO_KIND.get(spec.role)
-                if spec.role
-                else _normalize_kind(spec.dtype)
-            )
+            # An explicit dtype describes the input the contract accepts; the
+            # role describes how the cleaner treats the column. Inferred
+            # contracts record the observed kind, so this keeps a declared
+            # datetime column that arrives as text from being reported as drift.
+            if spec.dtype is not None:
+                expected_kind: str | None = spec.dtype
+            else:
+                expected_kind = _ROLE_TO_KIND.get(spec.role) if spec.role else None
             if expected_kind and actual_kind != expected_kind:
                 # Identifier and text columns legitimately arrive as either
                 # numeric-looking or object dtype, so that is not drift.
