@@ -1,7 +1,7 @@
 # Universal Data Cleaner — Production Roadmap
 
-> **Baseline:** `v2.11.0` (published and provenance-verified 2026-11-13).
-> **Current target:** `v2.12.0` — validation and statistical drift (Phase 3).
+> **Baseline:** `v2.12.0` (published 2026-11-23; provenance verified 2026-12-02).
+> **Current target:** `v2.13.0` — reproducibility and operations (Phase 4).
 >
 > This roadmap is the working plan. Every version below is a scoped, tested,
 > documented, and verified release — not a wish list.
@@ -268,9 +268,24 @@ Exit criteria:
 - [x] Historical batch comparison is available through a report sink.
 
 Release gate: the full local gate (ruff, formatting, mypy, pytest, `uv build`, and
-strict MkDocs) passes. CI on the release PR must cover lint, typecheck, tests on
-3.10–3.13, compatibility, build, installed wheel, docs, and `ci-success` before
-tagging. Post-publication provenance verification is recorded after the release.
+the docs generator build) passes. CI on the release PR must cover lint, typecheck,
+tests on 3.10–3.13, compatibility, build, installed wheel, docs, and `ci-success`
+before tagging. Post-publication provenance verification is recorded after the
+release.
+
+Post-publication verification (2026-12-02, release [v2.12.0](https://github.com/devlprkhan/universal-data-cleaner/releases/tag/v2.12.0),
+published from `main` at `e31a07f`):
+
+| Check | Result |
+| --- | --- |
+| PyPI artifacts | wheel `sha256:0e71fe51…`, sdist `sha256:ed257aa4…` |
+| PyPI Integrity API | Provenance present for both artifacts; workflow `publish.yml` |
+| `pypi-attestations verify` (wheel) | Passed against `devlprkhan/universal-data-cleaner` |
+| `pypi-attestations verify` (sdist) | Passed against the same repository |
+| GitHub build provenance | Attestation bundle covers both artifact digests; builder `publish.yml@refs/tags/v2.12.0`, source commit `e31a07f` |
+| Clean install from PyPI | Fresh venv resolved `2.12.0` from PyPI (pandas 3.1.2, NumPy 2.5.5, scikit-learn 1.9.1, joblib 1.6.0) |
+| `data-cleaner --version` | Reports `data-cleaner 2.12.0` |
+| Installed-wheel smoke test | `transform_with_report` preserved row count and did not mutate the input; missing indicator, distribution drift, rule validation, and JSON Lines sink round-trip passed |
 
 ### `2.13.0` — Reproducibility and operations
 
@@ -280,7 +295,9 @@ Exit criteria:
 - [ ] An exact content-integrity fingerprint complements the summary fingerprint.
 - [ ] Artifact integrity and runtime compatibility policies are verified.
 - [ ] Structured logging and stable error categories exist.
-- [ ] A report-sink interface ships with a JSON Lines implementation.
+- [x] A report-sink interface ships with a JSON Lines implementation. (Shipped
+      early in `2.12.0` as `JsonlReportSink`; kept here so the phase record is
+      complete.)
 - [ ] Serving and scheduled batch-processing guidance is documented.
 
 ### `2.14.0` — Testing and security
@@ -427,10 +444,11 @@ This remains an extensible validation layer, not a Pandera replacement.
 - [ ] Explicit contract versions and migration rules.
 - [ ] Exact content fingerprints.
 - [ ] Artifact integrity verification.
-- [ ] Runtime compatibility policies (completed in Phase 1 where applicable).
-- [ ] Atomic artifact persistence (completed in Phase 1 where applicable).
-- [ ] Aggregated batch reports.
-- [ ] Report-sink interface with JSON Lines as the reference implementation.
+- [x] Runtime compatibility policies (shipped in Phase 1 / `2.10.0`).
+- [x] Atomic artifact persistence (shipped in Phase 1 / `2.10.0`).
+- [x] Aggregated batch reports (shipped in `2.11.0` as `combine_drift_reports()`).
+- [x] Report-sink interface with JSON Lines as the reference implementation
+      (shipped in `2.12.0` as `JsonlReportSink`).
 - [ ] Structured logging and stable error categories.
 - [ ] Optional metrics integration.
 - [ ] Serving and scheduled batch-processing documentation.
@@ -589,12 +607,13 @@ See the [changelog](https://github.com/devlprkhan/universal-data-cleaner/blob/ma
 
 ## 11. Current step
 
-**Current release: `2.11.0`** — shipped and provenance-verified on 2026-11-13. See
-the verification table in section 5.
+**Current release: `2.12.0`** — shipped on 2026-11-23 and provenance-verified on
+2026-12-02. See the verification table in section 5.
 
-**Next release: `2.12.0`** — Phase 3, validation and statistical drift: a custom
-validation protocol with cross-column and conditional rules, PSI and Wasserstein
-drift, reference comparisons, and privacy-safe row diagnostics.
+**Next release: `2.13.0`** — Phase 4, reproducibility and operations: versioned
+contracts with migration rules, exact content-integrity fingerprints, artifact
+integrity verification, structured logging with stable error categories, and
+serving / scheduled-batch guidance.
 
 The strategic rule stands: **do not add another twenty cleaning capabilities.
 Prove that the capabilities already shipped behave reliably under demanding
