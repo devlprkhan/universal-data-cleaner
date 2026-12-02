@@ -7,6 +7,17 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- `content_fingerprint()` adds an exact, order-sensitive SHA-256 over a frame's
+  values, dtypes, column order, and row order, complementing the value-blind
+  summary fingerprint. It canonicalizes missing values and NaN, hashes integers
+  at full 64-bit width so values above `2**53` remain distinguishable, hashes
+  timezone-aware datetimes by UTC instant, and optionally includes the index.
+- `assert_content_stable()` mirrors `assert_schema_stable()` for content
+  fingerprints. The encoding is tagged `udc-content-v1` so a future format
+  change is explicit.
+
 ### Changed
 
 - The documentation site is now the `docs/` generator, published at the repository

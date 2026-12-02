@@ -99,6 +99,10 @@ DOCS = Section(
                 Item("Upcoming", "upcoming"),
                 Item("ADR index", "adr/index"),
                 Item("Hardening strategy", "adr/0001-production-hardening-strategy"),
+                Item(
+                    "Exact content fingerprints",
+                    "adr/0002-exact-content-fingerprints",
+                ),
             ],
         ),
     ],
