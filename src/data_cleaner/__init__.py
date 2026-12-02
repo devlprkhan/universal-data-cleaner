@@ -14,8 +14,10 @@ from __future__ import annotations
 
 from ._version import __version__
 from .artifacts import (
+    assert_content_stable,
     assert_schema_stable,
     compare_fingerprints,
+    content_fingerprint,
     fingerprint_dataframe,
 )
 from .cleaner import ArtifactCompatibilityError, DataCleaner
@@ -127,6 +129,7 @@ __all__ = [
     "ValidationReport",
     "ValidationResult",
     "__version__",
+    "assert_content_stable",
     "assert_frame_clean",
     "assert_schema_stable",
     "audit_split",
@@ -138,6 +141,7 @@ __all__ = [
     "compare_distributions",
     "compare_fingerprints",
     "conditional",
+    "content_fingerprint",
     "dataset_summary",
     "deduplicate_by_business_key",
     "diagnose_join",

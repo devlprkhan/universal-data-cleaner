@@ -10,6 +10,7 @@ context, the decision, and its consequences.
 | ADR | Title | Status |
 | --- | --- | --- |
 | [0001](/adr/0001-production-hardening-strategy/) | Prioritize production hardening over new data primitives | Accepted |
+| [0002](/adr/0002-exact-content-fingerprints/) | Exact content fingerprints alongside summary fingerprints | Accepted |
 
 ## When to add an ADR
 

@@ -28,10 +28,12 @@ from data_cleaner import (
     DataContract,
     DriftReport,
     TransformReport,
+    assert_content_stable,
     assert_frame_clean,
     assert_schema_stable,
     combine_drift_reports,
     compare_fingerprints,
+    content_fingerprint,
     dataset_summary,
     drop_duplicate_rows,
     fingerprint_dataframe,
@@ -639,6 +641,102 @@ class FingerprintTests(unittest.TestCase):
             assert_schema_stable(frame.assign(a=[9.0, 2.0]), expected)
 
 
+class ContentFingerprintTests(unittest.TestCase):
+    """Exact content fingerprints for integrity checks."""
+
+    def test_content_fingerprint_is_stable_and_exact(self) -> None:
+        frame = pd.DataFrame({"a": [1.0, 2.0, 3.0], "b": ["x", "y", "x"]})
+        first = content_fingerprint(frame)
+        self.assertEqual(first, content_fingerprint(frame.copy()))
+        self.assertEqual(len(first), 64)
+
+        # Row order and a value swap both change the content hash.
+        self.assertNotEqual(first, content_fingerprint(frame.iloc[::-1]))
+        swapped = frame.assign(a=[2.0, 1.0, 3.0])
+        self.assertEqual(fingerprint_dataframe(frame), fingerprint_dataframe(swapped))
+        self.assertNotEqual(first, content_fingerprint(swapped))
+
+        # Column order, column subset, and dtype are part of the identity.
+        self.assertNotEqual(first, content_fingerprint(frame[["b", "a"]]))
+        self.assertNotEqual(first, content_fingerprint(frame, columns=["a"]))
+        self.assertNotEqual(
+            content_fingerprint(frame),
+            content_fingerprint(frame.astype({"a": "int64"})),
+        )
+
+    def test_content_fingerprint_preserves_large_integers(self) -> None:
+        values = np.array([2**53, 2**53 + 1], dtype=np.int64)
+        frame = pd.DataFrame({"id": values})
+        self.assertNotEqual(
+            content_fingerprint(frame),
+            content_fingerprint(frame.assign(id=values[::-1].copy())),
+        )
+        self.assertNotEqual(
+            content_fingerprint(frame),
+            content_fingerprint(frame.astype({"id": "uint64"})),
+        )
+
+    def test_content_fingerprint_handles_nullable_and_special_dtypes(self) -> None:
+        frame = pd.DataFrame(
+            {
+                "num": pd.array([1.0, None, np.nan], dtype="Float64"),
+                "int": pd.array([1, None, 3], dtype="Int64"),
+                "cat": pd.Categorical(
+                    ["a", None, "b"], categories=["a", "b"], ordered=True
+                ),
+                "when": pd.Series(
+                    [pd.Timestamp("2024-01-01"), pd.NaT, pd.Timestamp("2024-02-01")]
+                ),
+                "text": pd.array(["x", None, "y"], dtype="string"),
+                "flag": pd.array([True, None, False], dtype="boolean"),
+            }
+        )
+        first = content_fingerprint(frame)
+        self.assertEqual(first, content_fingerprint(frame.copy()))
+        self.assertNotEqual(
+            first, content_fingerprint(frame.assign(int=pd.array([1, 2, 3], "Int64")))
+        )
+        self.assertNotEqual(
+            first,
+            content_fingerprint(
+                frame.assign(cat=pd.Categorical(["b", None, "a"], ["a", "b"], True))
+            ),
+        )
+
+        utc = pd.Series(pd.to_datetime(["2024-01-01"]).tz_localize("UTC"))
+        tokyo = utc.dt.tz_convert("Asia/Tokyo")
+        self.assertNotEqual(
+            content_fingerprint(pd.DataFrame({"t": utc})),
+            content_fingerprint(pd.DataFrame({"t": tokyo})),
+        )
+
+    def test_content_fingerprint_index_is_opt_in(self) -> None:
+        frame = pd.DataFrame({"a": [1, 2]})
+        relabeled = frame.set_axis(["r1", "r2"])
+        self.assertEqual(content_fingerprint(frame), content_fingerprint(relabeled))
+        self.assertNotEqual(
+            content_fingerprint(frame, include_index=True),
+            content_fingerprint(relabeled, include_index=True),
+        )
+
+    def test_content_fingerprint_validation(self) -> None:
+        frame = pd.DataFrame({"a": [1.0]})
+        with self.assertRaises(TypeError):
+            content_fingerprint([1, 2])  # type: ignore[arg-type]
+        with self.assertRaises(KeyError):
+            content_fingerprint(frame, columns=["missing"])
+        duplicates = pd.DataFrame([[1, 2]], columns=["a", "a"])
+        with self.assertRaises(ValueError):
+            content_fingerprint(duplicates)
+
+    def test_assert_content_stable(self) -> None:
+        frame = pd.DataFrame({"a": [1.0, 2.0]})
+        expected = content_fingerprint(frame)
+        assert_content_stable(frame, expected)
+        with self.assertRaises(ValueError):
+            assert_content_stable(frame.assign(a=[2.0, 1.0]), expected)
+
+
 class PackageTests(unittest.TestCase):
     """Guardrails for the packaged (multi-module) layout."""
 
@@ -657,11 +755,13 @@ class PackageTests(unittest.TestCase):
             "ReferentialIntegrityReport",
             "ValidationReport",
             "ValidationResult",
+            "assert_content_stable",
             "assert_frame_clean",
             "assert_schema_stable",
             "between",
             "check_referential_integrity",
             "compare_fingerprints",
+            "content_fingerprint",
             "dataset_summary",
             "deduplicate_by_business_key",
             "diagnose_join",

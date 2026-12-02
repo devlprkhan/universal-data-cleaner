@@ -129,7 +129,7 @@ for the full explanation.
 - join diagnostics, referential integrity, and audited business-key dedup
 - train/test split audits for duplicate, group, temporal, and target leakage
 - joblib save / load with atomic writes, manifests, runtime compatibility
-  checks, and stable data fingerprints
+  checks, stable summary fingerprints, and exact content fingerprints
 - scikit-learn `Pipeline`, `clone`, and `get_feature_names_out` compatibility
 - stable output schema and column order; inputs are never mutated and inference
   rows are never dropped

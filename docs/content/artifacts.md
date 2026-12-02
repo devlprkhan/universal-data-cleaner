@@ -116,26 +116,44 @@ restored.artifact_manifest()
 
 ## Fingerprints
 
-A fingerprint is a stable SHA-256 hash of the schema plus summary statistics.
-It never hashes raw values, so it is safe to log and compare across systems.
+Two fingerprints answer two different questions.
+
+`fingerprint_dataframe()` hashes the schema plus summary statistics. It never
+hashes raw values, so it is safe to log and compare across systems. Use it to
+ask *"did the schema or rough distribution drift?"*
+
+`content_fingerprint()` hashes the actual cell values, dtypes, column order, and
+row order. Use it to ask *"is this exactly the same batch?"* It canonicalizes
+NaN and missing values, hashes integers at full 64-bit width so values above
+`2**53` stay distinguishable, and optionally includes the index.
 
 ```python
 from data_cleaner import (
+    assert_content_stable,
     assert_schema_stable,
     compare_fingerprints,
+    content_fingerprint,
     fingerprint_dataframe,
 )
 
+# Lineage: schema and rough distribution
 expected = fingerprint_dataframe(X_train)
-actual = fingerprint_dataframe(X_new)
-
-same = compare_fingerprints(expected, actual)
 assert_schema_stable(X_new, expected)  # raises ValueError on schema/stat drift
+
+# Integrity: exact values, dtypes, and row order
+expected_content = content_fingerprint(X_train)
+assert_content_stable(X_train_reloaded, expected_content)
 ```
+
+A content fingerprint is a checksum, not a signature or an anonymization
+scheme: a low-entropy frame can be brute-forced from it. Store it beside an
+artifact when you need to prove the data did not change; do not publish it for
+secret data.
 
 Use fingerprints to:
 
 - verify a batch still has the expected schema and rough distribution
+- prove that a reloaded or copied batch is byte-for-byte identical
 - detect accidental changes between training and serving
 - store a compact lineage marker next to a model
 
