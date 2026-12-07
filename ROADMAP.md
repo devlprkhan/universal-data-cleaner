@@ -335,12 +335,12 @@ published from `main` at `c5a4005`):
 
 Exit criteria:
 
-- [ ] Property-based and fuzz tests cover malformed and adversarial input.
-- [ ] Duplicate columns/indexes, unusual dtypes, timezones, and DST cases pass.
-- [ ] Serialization corruption and interrupted-write tests pass.
-- [ ] scikit-learn estimator checks pass or document deliberate differences.
-- [ ] Cross-platform CI covers every claimed platform.
-- [ ] Dependency audit and supply-chain review run in CI.
+- [x] Property-based and fuzz tests cover malformed and adversarial input.
+- [x] Duplicate columns/indexes, unusual dtypes, timezones, and DST cases pass.
+- [x] Serialization corruption and interrupted-write tests pass.
+- [x] scikit-learn estimator checks pass or document deliberate differences.
+- [x] Cross-platform CI covers every claimed platform.
+- [x] Dependency audit and supply-chain review run in CI.
 
 ### `3.0.0` — Ecosystem readiness
 
@@ -645,10 +645,11 @@ See the [changelog](https://github.com/devlprkhan/universal-data-cleaner/blob/ma
 **Current release: `2.13.0`** — shipped on 2026-12-02 and provenance-verified the
 same day. See the verification table in section 5.
 
-**Next release: `2.14.0`** — Phase 5, testing and security: property-based and
-fuzz tests, dtype and timezone edge cases, serialization-corruption tests,
-scikit-learn estimator checks, cross-platform CI, and dependency and
-supply-chain review.
+**Next release: `2.14.0`** — Phase 5, testing and security. All scoped work has
+landed: property-based and fuzz tests, dtype and timezone edge cases,
+serialization-corruption tests, a documented scikit-learn compatibility
+contract, a Linux/macOS/Windows CI matrix, and dependency and supply-chain
+audits. Release verification and publication are in progress.
 
 The strategic rule stands: **do not add another twenty cleaning capabilities.
 Prove that the capabilities already shipped behave reliably under demanding

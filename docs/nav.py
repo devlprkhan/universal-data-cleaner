@@ -90,6 +90,7 @@ DOCS = Section(
             items=[
                 Item("API reference", "api"),
                 Item("Artifacts", "artifacts"),
+                Item("scikit-learn compatibility", "sklearn-compatibility"),
                 Item("Changelog", "changelog"),
             ],
         ),
@@ -119,6 +120,10 @@ DOCS = Section(
                 Item(
                     "Error categories & events",
                     "adr/0006-error-categories-and-events",
+                ),
+                Item(
+                    "Testing & supply-chain gates",
+                    "adr/0007-testing-and-supply-chain-gates",
                 ),
             ],
         ),

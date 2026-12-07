@@ -77,6 +77,29 @@ jobs:
       - name: Run tests
         run: uv run pytest
 
+  cross-platform:
+    name: platform (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.12"
+          enable-cache: true
+
+      - name: Install dependencies
+        run: uv sync --dev
+
+      - name: Run tests
+        run: uv run pytest
+
   compatibility:
     name: compat (${{ matrix.name }})
     runs-on: ubuntu-latest
@@ -109,7 +132,7 @@ jobs:
       - name: Install project and pinned dependencies
         env:
           PINS: ${{ matrix.pins }}
-        run: uv pip install --python .venv-compat/bin/python -e . pytest openpyxl $PINS
+        run: uv pip install --python .venv-compat/bin/python -e . pytest hypothesis openpyxl $PINS
 
       - name: Show resolved dependency versions
         run: uv pip list --python .venv-compat/bin/python
@@ -259,10 +282,44 @@ jobs:
       - name: Run the benchmark smoke matrix
         run: uv run python benchmarks/run_benchmarks.py --quick
 
+  security:
+    name: security
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.12"
+          enable-cache: true
+
+      - name: Verify the lockfile is current
+        run: uv lock --check
+
+      - name: Build a clean runtime environment
+        run: |
+          uv venv --python 3.12 .venv-audit
+          uv pip install --python .venv-audit/bin/python .
+
+      - name: Audit runtime dependencies
+        run: uvx pip-audit --path .venv-audit/lib/python3.12/site-packages
+
   ci-success:
     name: ci-success
     if: always()
-    needs: [lint, typecheck, test, compatibility, build, installed-wheel, docs, benchmark]
+    needs:
+      - lint
+      - typecheck
+      - test
+      - cross-platform
+      - compatibility
+      - build
+      - installed-wheel
+      - docs
+      - benchmark
+      - security
     runs-on: ubuntu-latest
     steps:
       - name: Fail when any required job failed
@@ -270,9 +327,11 @@ jobs:
           needs.lint.result != 'success' ||
           needs.typecheck.result != 'success' ||
           needs.test.result != 'success' ||
+          needs.cross-platform.result != 'success' ||
           needs.compatibility.result != 'success' ||
           needs.build.result != 'success' ||
           needs.installed-wheel.result != 'success' ||
           needs.docs.result != 'success' ||
-          needs.benchmark.result != 'success'
+          needs.benchmark.result != 'success' ||
+          needs.security.result != 'success'
         run: exit 1

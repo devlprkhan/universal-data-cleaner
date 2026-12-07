@@ -928,6 +928,12 @@ class DataCleaner(TransformerMixin, BaseEstimator):
     ) -> pd.DataFrame:
         if not isinstance(frame, pd.DataFrame):
             raise TypeError("X must be a pandas DataFrame")
+        non_string = [column for column in frame.columns if not isinstance(column, str)]
+        if non_string:
+            raise TypeError(
+                "DataCleaner requires string column names; got "
+                f"{non_string!r}. Rename the columns before fitting."
+            )
         if frame.columns.has_duplicates:
             duplicates = frame.columns[frame.columns.duplicated()].tolist()
             raise ValueError(f"Duplicate column names are not allowed: {duplicates}")
@@ -997,9 +1003,20 @@ class DataCleaner(TransformerMixin, BaseEstimator):
 
     def _parse_datetime(self, series: pd.Series) -> pd.Series:
         try:
-            return pd.to_datetime(series, errors="coerce", format="mixed")
+            parsed = pd.to_datetime(series, errors="coerce", format="mixed")
         except (TypeError, ValueError):
-            return pd.to_datetime(series, errors="coerce")
+            parsed = None
+        if parsed is not None and pd.api.types.is_datetime64_any_dtype(parsed.dtype):
+            return parsed
+        # A column can mix offsets (for example ``+00:00`` and ``+05:00``).
+        # Some pandas versions return an object-dtype Series for that case
+        # while others raise, so the dtype check above is required. There is
+        # no single local wall clock for such a column, so fall back to UTC
+        # rather than failing the whole fit/transform.
+        try:
+            return pd.to_datetime(series, errors="coerce", utc=True)
+        except (TypeError, ValueError):
+            return pd.to_datetime(series, errors="coerce", format="mixed", utc=True)
 
     @staticmethod
     def _coerce_numeric(series: pd.Series) -> pd.Series:

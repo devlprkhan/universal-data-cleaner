@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -151,6 +152,9 @@ class JsonlReportSinkTests(unittest.TestCase):
         assert isinstance(metadata, dict)
         self.assertEqual(metadata["note"], note)
 
+    @unittest.skipIf(
+        sys.platform == "win32", "Windows does not enforce POSIX file modes"
+    )
     def test_fsync_file_is_owner_only(self) -> None:
         sink = JsonlReportSink(self.path, fsync=True)
         sink.write({"kind": "custom", "rows": 1})
