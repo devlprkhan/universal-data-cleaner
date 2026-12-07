@@ -208,7 +208,13 @@ def _column_content(series: pd.Series) -> bytes:
     """Digest one column's dtype and exact values, independent of row count."""
     hasher = hashlib.sha256()
     dtype = series.dtype
-    _update_blob(hasher, str(dtype).encode("utf-8"))
+    if pd.api.types.is_datetime64_any_dtype(dtype) and getattr(dtype, "tz", None):
+        # A timezone-aware column is hashed by UTC instant, so the same
+        # instants expressed in different zones produce the same digest.
+        dtype_tag = "datetime64[ns, UTC]"
+    else:
+        dtype_tag = str(dtype)
+    _update_blob(hasher, dtype_tag.encode("utf-8"))
 
     if isinstance(dtype, pd.CategoricalDtype):
         codes = series.cat.codes.to_numpy(dtype="int64", na_value=-1)

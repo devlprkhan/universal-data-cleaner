@@ -759,9 +759,15 @@ class ContentFingerprintTests(unittest.TestCase):
 
         utc = pd.Series(pd.to_datetime(["2024-01-01"]).tz_localize("UTC"))
         tokyo = utc.dt.tz_convert("Asia/Tokyo")
-        self.assertNotEqual(
+        # The same instant expressed in another timezone is the same content.
+        self.assertEqual(
             content_fingerprint(pd.DataFrame({"t": utc})),
             content_fingerprint(pd.DataFrame({"t": tokyo})),
+        )
+        shifted = tokyo + pd.Timedelta(hours=1)
+        self.assertNotEqual(
+            content_fingerprint(pd.DataFrame({"t": utc})),
+            content_fingerprint(pd.DataFrame({"t": shifted})),
         )
 
     def test_content_fingerprint_index_is_opt_in(self) -> None:

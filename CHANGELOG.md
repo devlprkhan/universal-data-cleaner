@@ -7,6 +7,45 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [2.14.0] - 2026-12-08
+
+### Added
+
+- Property-based tests using Hypothesis cover the core invariants: `fit` and
+  `transform` never mutate the caller's frame, row counts are preserved,
+  transforms are deterministic, `transform` never learns, and content
+  fingerprints react to value, dtype, column-order, and row-order changes.
+- Fuzz tests feed arbitrary CSV-ish text to `read_csv_safe` and require either a
+  frame or a documented user-facing error, never an unexpected exception.
+- Edge-case tests cover duplicate columns and index labels, nullable and unusual
+  dtypes, ordered categories, timezone-aware datetimes, DST transitions, mixed
+  UTC offsets, all-missing columns, empty inference batches, and non-string
+  column names.
+- Serialization tests cover zero-byte, random, truncated, and tampered
+  artifacts, malformed manifests, interrupted writes, failed atomic replaces,
+  and malformed contract payloads.
+- `docs/content/sklearn-compatibility.md` documents the supported scikit-learn
+  estimator contract and the deliberate differences from `check_estimator`.
+- A `security` CI job verifies `uv.lock` is current, installs the project into a
+  clean runtime environment, and audits it with `pip-audit`. A
+  `dependency-review` job blocks pull requests that introduce a high-severity
+  dependency advisory.
+- The test suite now runs on Linux, macOS, and Windows in CI.
+- See [ADR 0007](/adr/0007-testing-and-supply-chain-gates/).
+
+### Changed
+
+- `DataCleaner.fit()` rejects non-string column names with a clear `TypeError`
+  instead of failing later inside contract inference with an opaque message.
+- `DataCleaner` parses columns that mix timezone offsets by falling back to UTC
+  instead of raising `ValueError`.
+
+### Fixed
+
+- `content_fingerprint()` now hashes timezone-aware datetimes by UTC instant, as
+  documented. The same instants expressed in different timezones previously
+  produced different fingerprints because the dtype tag included the zone name.
+
 ## [2.13.0] - 2026-12-02
 
 ### Added

@@ -181,6 +181,13 @@ uv run pytest
 uv build
 ```
 
+The test suite includes property-based and fuzz tests
+(`tests/test_property_based.py`), timezone and dtype edge cases
+(`tests/test_edge_cases.py`), serialization-corruption tests
+(`tests/test_serialization_robustness.py`), and the scikit-learn compatibility
+contract (`tests/test_sklearn_compat.py`). CI runs it on Linux, macOS, and
+Windows, and audits runtime dependencies with `pip-audit`.
+
 Build or preview the documentation website:
 
 ```bash

@@ -15,6 +15,7 @@ context, the decision, and its consequences.
 | [0004](/adr/0004-versioned-contracts/) | Versioned contracts with explicit migrations | Accepted |
 | [0005](/adr/0005-artifact-integrity/) | Artifact manifest integrity verification | Accepted |
 | [0006](/adr/0006-error-categories-and-events/) | Stable error categories and structured log events | Accepted |
+| [0007](/adr/0007-testing-and-supply-chain-gates/) | Testing and supply-chain gates | Accepted |
 
 ## When to add an ADR
 
