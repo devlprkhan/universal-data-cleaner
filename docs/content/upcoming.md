@@ -12,11 +12,10 @@ The decision to prioritise hardening over new features is recorded in
 
 ## Current focus
 
-**`2.14.0` — testing and security.** The next phase hardens what is already
-shipped: property-based and fuzz tests, duplicate-column and unusual-dtype
-coverage, timezone and DST cases, serialization corruption and interrupted-write
-tests, scikit-learn estimator checks, cross-platform CI, and dependency and
-supply-chain review.
+No release is in flight. `2.14.0` shipped on 2026-12-08 with verified PyPI and
+GitHub provenance. `3.0.0` remains conditional on work that requires a breaking
+change; two Phase 5 follow-ups stay open: test coverage reporting for critical
+modules, and pinning GitHub Actions by commit SHA.
 
 `2.13.0` shipped on 2026-12-02 with verified PyPI and GitHub provenance. `2.12.0`
 shipped on 2026-11-23; its PyPI and GitHub provenance was verified on 2026-12-02,
@@ -33,8 +32,25 @@ attestation workflow, so it correctly has no provenance.
 | `2.11.0` | Large data and performance | Shipped |
 | `2.12.0` | Validation and statistical drift | Shipped |
 | `2.13.0` | Reproducibility and operations | Shipped |
-| `2.14.0` | Testing and security | Next |
+| `2.14.0` | Testing and security | Shipped |
 | `3.0.0` | Ecosystem readiness | Conditional |
+
+## `2.14.0` — Testing and security
+
+Shipped on 2026-12-08. This release hardens what is already shipped:
+
+- Hypothesis property tests over generated frames, values, column names, and
+  train/test splits, plus fuzz tests for malformed CSV input;
+- duplicate-column and duplicate-index cases, unusual pandas dtypes, and
+  timezone, daylight-saving, and ambiguous-datetime coverage;
+- serialization corruption and interrupted-write tests;
+- a documented scikit-learn compatibility contract with estimator checks and
+  deliberate differences ([scikit-learn compatibility](/sklearn-compatibility/));
+- Linux, macOS, and Windows CI, plus a `security` job that checks the lockfile
+  and audits runtime dependencies with `pip-audit`;
+- fixes: non-string column names are rejected early with `TypeError`, mixed
+  timezone offsets fall back to UTC, and tz-aware content fingerprints hash the
+  UTC instant.
 
 ## `2.13.0` — Reproducibility and operations
 
@@ -113,9 +129,6 @@ No new cleaning primitive was added in this phase.
 
 - **Validation integrations:** optional Pandera and Evidently adapters. The core
   validation protocol, rules, and drift metrics ship in `2.12.0`.
-- **Testing and security** (`2.14.0`): property-based and fuzz testing, dtype and
-  timezone edge cases, estimator checks, cross-platform CI, dependency auditing,
-  supply-chain review.
 - **Ecosystem readiness:** migration guides, reviewed examples, benchmark
   datasets, case studies, and additional maintainers.
 
@@ -123,6 +136,7 @@ No new cleaning primitive was added in this phase.
 
 | Version | Theme | Status |
 | --- | --- | --- |
+| `2.14.0` | Testing and security: property/fuzz tests, dtype and timezone edge cases, serialization corruption, sklearn compatibility, cross-platform CI, dependency audit | Shipped |
 | `2.13.0` | Reproducibility and operations: versioned contracts, content fingerprints, artifact integrity, structured logging, serving guide | Shipped |
 | `2.12.0` | Validation and statistical drift: rules, PSI/Wasserstein drift, row diagnostics, JSON Lines history | Shipped |
 | `2.11.0` | Large data and performance: chunked transforms, Parquet, benchmark suite | Shipped |
