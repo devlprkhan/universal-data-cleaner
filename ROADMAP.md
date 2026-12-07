@@ -1,7 +1,7 @@
 # Universal Data Cleaner — Production Roadmap
 
-> **Baseline:** `v2.13.0` (published 2026-12-02; provenance verified 2026-12-02).
-> **Current target:** `v2.14.0` — testing and security (Phase 5).
+> **Baseline:** `v2.14.0` (published 2026-12-08; provenance verified 2026-12-08).
+> **Current target:** none — `v3.0.0` is conditional on a breaking change.
 >
 > This roadmap is the working plan. Every version below is a scoped, tested,
 > documented, and verified release — not a wish list.
@@ -342,6 +342,20 @@ Exit criteria:
 - [x] Cross-platform CI covers every claimed platform.
 - [x] Dependency audit and supply-chain review run in CI.
 
+Post-publication verification (2026-12-08, release [v2.14.0](https://github.com/devlprkhan/universal-data-cleaner/releases/tag/v2.14.0),
+published from `main` at `6e19aa0`):
+
+| Check | Result |
+| --- | --- |
+| PyPI artifacts | wheel `sha256:38521df5…`, sdist `sha256:82a0935e…` |
+| PyPI Integrity API | Provenance present for both artifacts; workflow `publish.yml` |
+| `pypi-attestations verify` (wheel) | Passed against `devlprkhan/universal-data-cleaner` |
+| `pypi-attestations verify` (sdist) | Passed against the same repository |
+| GitHub build provenance | An attestation covers each artifact digest |
+| Clean install from PyPI | Fresh venv resolved `2.14.0` from PyPI (pandas 3.1.2, NumPy 2.5.5, scikit-learn 1.9.1, joblib 1.6.0) |
+| `data-cleaner --version` | Reports `data-cleaner 2.14.0` |
+| Installed-wheel smoke test | `transform` preserved row count and did not mutate the input |
+
 ### `3.0.0` — Ecosystem readiness
 
 Only when the work requires a breaking change. Requires:
@@ -486,15 +500,16 @@ This remains an extensible validation layer, not a Pandera replacement.
 
 ### Phase 5 — Testing and security hardening (P1/P2)
 
-- [ ] Property-based testing with Hypothesis.
-- [ ] Fuzz testing malformed and adversarial CSV inputs.
-- [ ] Duplicate columns, duplicate indexes, and unusual pandas dtypes.
-- [ ] Timezone, daylight-saving, and ambiguous datetime tests.
-- [ ] Serialization compatibility and corruption tests.
-- [ ] scikit-learn `check_estimator()` / `parametrize_with_checks()`.
-- [ ] Cross-platform CI where support is claimed.
-- [ ] Security scanning with tools such as `pip-audit`.
-- [ ] GitHub Actions dependency pinning and supply-chain review.
+- [x] Property-based testing with Hypothesis.
+- [x] Fuzz testing malformed and adversarial CSV inputs.
+- [x] Duplicate columns, duplicate indexes, and unusual pandas dtypes.
+- [x] Timezone, daylight-saving, and ambiguous datetime tests.
+- [x] Serialization compatibility and corruption tests.
+- [x] scikit-learn `check_estimator()` / `parametrize_with_checks()`.
+- [x] Cross-platform CI where support is claimed.
+- [x] Security scanning with tools such as `pip-audit`.
+- [ ] GitHub Actions dependency pinning and supply-chain review. Dependency
+      review and `pip-audit` run in CI; pinning actions by commit SHA remains open.
 - [ ] Test coverage reporting for critical modules.
 
 ### Phase 6 — Ecosystem readiness (P3)
@@ -642,14 +657,12 @@ See the [changelog](https://github.com/devlprkhan/universal-data-cleaner/blob/ma
 
 ## 11. Current step
 
-**Current release: `2.13.0`** — shipped on 2026-12-02 and provenance-verified the
-same day. See the verification table in section 5.
+**Current release: `2.14.0`** — shipped on 2026-12-08 and provenance-verified
+the same day. See the verification table in section 5.
 
-**Next release: `2.14.0`** — Phase 5, testing and security. All scoped work has
-landed: property-based and fuzz tests, dtype and timezone edge cases,
-serialization-corruption tests, a documented scikit-learn compatibility
-contract, a Linux/macOS/Windows CI matrix, and dependency and supply-chain
-audits. Release verification and publication are in progress.
+**Next release: none scheduled.** `3.0.0` remains conditional on a breaking
+change. Two Phase 5 follow-ups stay open: test coverage reporting for critical
+modules, and pinning GitHub Actions by commit SHA.
 
 The strategic rule stands: **do not add another twenty cleaning capabilities.
 Prove that the capabilities already shipped behave reliably under demanding
