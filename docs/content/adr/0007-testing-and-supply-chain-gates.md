@@ -1,6 +1,6 @@
 ---
 title: "ADR 0007: Testing and supply-chain gates"
-description: "Property-based and fuzz tests, a cross-platform CI matrix, a runtime dependency audit, and a dependency-review gate become required checks."
+description: "Property-based and fuzz tests, a cross-platform CI matrix, and a runtime dependency audit become required checks."
 ---
 
 - **Status:** Accepted
@@ -39,9 +39,8 @@ only on Linux, and nothing audited the dependencies that ship in the wheel.
 6. **CI runs the suite on Linux, macOS, and Windows**, in addition to the
    existing Python and dependency matrix.
 7. **A `security` job** verifies `uv.lock` is current, installs the project into
-   a clean runtime environment, and audits it with `pip-audit`.
-8. **A `dependency-review` job** blocks pull requests that introduce a high
-   severity dependency advisory.
+   a clean runtime environment, and audits it with `pip-audit`. Dependabot
+   continues to review dependency updates.
 
 ## Consequences
 
@@ -67,11 +66,14 @@ only on Linux, and nothing audited the dependencies that ship in the wheel.
 - The full `check_estimator` suite remains unrun by design; the documented
   differences table is the compatibility contract.
 - `pip-audit` audits the installed runtime environment, not development tools.
+- GitHub's dependency-review action is not used because the repository's
+  dependency graph is disabled; the lockfile check, `pip-audit`, and Dependabot
+  cover dependency risk instead.
 
 ## Verification
 
 - `tests/test_property_based.py`, `tests/test_edge_cases.py`,
   `tests/test_serialization_robustness.py`, and `tests/test_sklearn_compat.py`
   pass on every CI leg.
-- `ci-success` requires `cross-platform`, `security`, and `dependency-review`.
+- `ci-success` requires `cross-platform` and `security`.
 - `uv lock --check` fails when the lockfile and `pyproject.toml` disagree.

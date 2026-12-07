@@ -27,9 +27,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - `docs/content/sklearn-compatibility.md` documents the supported scikit-learn
   estimator contract and the deliberate differences from `check_estimator`.
 - A `security` CI job verifies `uv.lock` is current, installs the project into a
-  clean runtime environment, and audits it with `pip-audit`. A
-  `dependency-review` job blocks pull requests that introduce a high-severity
-  dependency advisory.
+  clean runtime environment, and audits it with `pip-audit`. Dependabot continues
+  to watch dependency updates.
 - The test suite now runs on Linux, macOS, and Windows in CI.
 - See [ADR 0007](/adr/0007-testing-and-supply-chain-gates/).
 

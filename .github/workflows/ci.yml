@@ -132,7 +132,7 @@ jobs:
       - name: Install project and pinned dependencies
         env:
           PINS: ${{ matrix.pins }}
-        run: uv pip install --python .venv-compat/bin/python -e . pytest openpyxl $PINS
+        run: uv pip install --python .venv-compat/bin/python -e . pytest hypothesis openpyxl $PINS
 
       - name: Show resolved dependency versions
         run: uv pip list --python .venv-compat/bin/python
@@ -306,22 +306,6 @@ jobs:
       - name: Audit runtime dependencies
         run: uvx pip-audit --path .venv-audit/lib/python3.12/site-packages
 
-  dependency-review:
-    name: dependency review
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pull-requests: write
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@v7
-
-      - name: Review dependency changes
-        uses: actions/dependency-review-action@v4
-        with:
-          fail-on-severity: high
-
   ci-success:
     name: ci-success
     if: always()
@@ -336,7 +320,6 @@ jobs:
       - docs
       - benchmark
       - security
-      - dependency-review
     runs-on: ubuntu-latest
     steps:
       - name: Fail when any required job failed
@@ -350,7 +333,5 @@ jobs:
           needs.installed-wheel.result != 'success' ||
           needs.docs.result != 'success' ||
           needs.benchmark.result != 'success' ||
-          needs.security.result != 'success' ||
-          (needs.dependency-review.result != 'success' &&
-          needs.dependency-review.result != 'skipped')
+          needs.security.result != 'success'
         run: exit 1

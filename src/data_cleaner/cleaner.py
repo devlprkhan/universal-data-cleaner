@@ -1003,12 +1003,16 @@ class DataCleaner(TransformerMixin, BaseEstimator):
 
     def _parse_datetime(self, series: pd.Series) -> pd.Series:
         try:
-            return pd.to_datetime(series, errors="coerce", format="mixed")
+            parsed = pd.to_datetime(series, errors="coerce", format="mixed")
         except (TypeError, ValueError):
-            pass
+            parsed = None
+        if parsed is not None and pd.api.types.is_datetime64_any_dtype(parsed.dtype):
+            return parsed
         # A column can mix offsets (for example ``+00:00`` and ``+05:00``).
-        # There is no single local wall clock for such a column, so fall back
-        # to UTC rather than failing the whole fit/transform.
+        # Some pandas versions return an object-dtype Series for that case
+        # while others raise, so the dtype check above is required. There is
+        # no single local wall clock for such a column, so fall back to UTC
+        # rather than failing the whole fit/transform.
         try:
             return pd.to_datetime(series, errors="coerce", utc=True)
         except (TypeError, ValueError):
