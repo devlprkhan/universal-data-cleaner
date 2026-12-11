@@ -123,8 +123,9 @@
   --token-output: var(--grey-8);
 
   --measure: calc(42 * var(--fs-read));
-  /* The bearing before a bracket list's "[": the group's padding shifts the whole list by
-     it while the sidebar's own padding gives it back, so the "[" ink lands on --edge. */
+  /* The optical bearing for a list's "[" and for the sidebar's group titles: the
+     container's padding shifts the list by it and the sidebar's own padding gives it
+     back, so the first glyph lands on --edge. The sidebar rail itself sits 1ch in. */
   --bracket-bearing: calc(var(--mono-size) * 0.154);
   /* Where OpenTUI Mono's cap sits inside a 20px line box: the section nav's top gives
      this back so the first row's cap lands on the content line. */
@@ -387,7 +388,7 @@ input {
   background: var(--link);
 }
 
-/* ───────────────────── The bracket list ───────────────────── */
+/* ───────────────────── The sidebar rail ───────────────────── */
 
 [data-component="docs-nav"] {
   min-width: 0;
@@ -410,14 +411,14 @@ input {
 }
 
 [data-component="docs-nav"] [data-slot="group"] + [data-slot="group"] {
-  margin-top: 2rem;
+  margin-top: 1.25rem;
 }
 
 [data-component="docs-nav"] [data-slot="group-title"] {
   display: block;
-  /* The bearing puts the title's first letter on the same edge as the brackets' ink. */
+  /* The bearing keeps group titles on the content edge; the rail sits one cell in. */
   margin-inline-start: var(--bracket-bearing);
-  margin-bottom: 0.75rem;
+  margin-bottom: 0.625rem;
   font-size: var(--fs-micro);
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -463,44 +464,58 @@ input {
   text-overflow: ellipsis;
 }
 
-/* The bracket cell: "[" and "]" round a 2ch box, and the dash is drawn rather than typed,
-   so it reads as a marker and the cell's width never changes (site-controls.tsx). */
+/* The rail cell: a fixed 2ch column keeps every label on the same x. A 1px spine
+   runs through each group, with a hollow pixel node on every page; the current
+   page's node fills solid. */
 [data-component="docs-nav"] [data-slot="box"] {
+  position: relative;
   flex: none;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  width: 2ch;
+  height: 1lh;
   color: var(--nav-marker);
   transition: color 150ms ease;
 }
 
-[data-component="docs-nav"] [data-slot="fill"] {
-  display: grid;
-  place-items: center;
-  width: 2ch;
-  height: 1lh;
-}
-
-[data-component="docs-nav"] [data-slot="fill"]::before {
+[data-component="docs-nav"] [data-slot="box"]::before {
   content: "";
-  display: block;
-  width: 0.75em;
-  height: 0.09em;
-  background: currentColor;
-  opacity: 0;
-  translate: 0 0.05em;
+  position: absolute;
+  top: -5px;
+  left: 50%;
+  width: 1px;
+  height: calc(100% + 10px);
+  background: var(--border);
+  translate: -50% 0;
 }
 
-[data-component="docs-nav"] a[aria-current="page"] [data-slot="fill"]::before,
-[data-component="docs-nav"] a:hover [data-slot="fill"]::before,
-[data-slot="fill"][data-state="current"]::before {
-  opacity: 1;
+/* End the spine at the first and last node, so a group reads as one segment. */
+[data-component="docs-nav"] li:first-child [data-slot="box"]::before {
+  top: 50%;
+  height: calc(50% + 5px);
 }
 
-/* A group title carries the same bracket cell, hidden, so its first letter sits exactly
-   on the labels' x whatever the font's bracket widths are. The cell keeps the nav's own
-   size so "ch" resolves the same in both places. */
-[data-component="docs-nav"] [data-slot="group-title"] [data-slot="box"] {
+[data-component="docs-nav"] li:last-child [data-slot="box"]::before {
+  top: -5px;
+  height: calc(50% + 5px);
+}
+
+[data-component="docs-nav"] li:only-child [data-slot="box"]::before {
   display: none;
+}
+
+[data-component="docs-nav"] [data-slot="box"]::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  border: 1px solid currentColor;
+  background: var(--bg);
+  translate: -50% -50%;
+  transition: background-color 150ms ease;
 }
 
 [data-component="docs-nav"] a[aria-current="page"] {
@@ -513,9 +528,8 @@ input {
   -webkit-text-stroke: 0;
 }
 
-[data-component="docs-nav"] a[aria-current="page"] [data-slot="fill"],
-[data-slot="fill"][data-state="current"] {
-  opacity: 1;
+[data-component="docs-nav"] a[aria-current="page"] [data-slot="box"]::after {
+  background: currentColor;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -525,6 +539,10 @@ input {
 
   [data-component="docs-nav"] a:hover [data-slot="box"] {
     color: var(--text-strong);
+  }
+
+  [data-component="docs-nav"] a:hover [data-slot="box"]::after {
+    background: currentColor;
   }
 }
 

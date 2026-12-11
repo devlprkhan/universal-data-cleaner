@@ -1,5 +1,5 @@
 ---
-title: "Intro"
+title: "Overview"
 description: "Leak-safe data cleaning for pandas and scikit-learn: rules fit once on training data and reused unchanged for validation, test, and production."
 ---
 

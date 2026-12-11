@@ -83,9 +83,10 @@ Corners are square everywhere. `--row-height: 2.75rem` for touch rows.
 Motion is colour only, at 150ms, with `--ease-out: cubic-bezier(.23, 1, .32, 1)`; nothing
 animates under `prefers-reduced-motion`.
 
-The bracket lists carry `--bracket-bearing: calc(var(--mono-size) * 0.154)` (2.31px at
-15px): the side bearing of `[`, which the container's padding gives back so the bracket's
-ink lands on the content edge.
+The sidebar uses `--bracket-bearing: calc(var(--mono-size) * 0.154)` (2.31px at 15px) as
+an optical bearing: the container's padding gives it back so group titles land on the
+content edge, with the rail one character cell in from that edge. The token keeps its
+name because the footer's secondary links still use bracket rows.
 
 ## 2. The shell
 
@@ -132,22 +133,42 @@ topbar, the section row and the Contents row take over and the rails are hidden.
 | Footer links | foot of the sidebar; the footer carries them on phones | aligns with the nav above |
 | Footer mark | a pixel-block SVG drawn in the page's muted inks: hatch and outline `--border`, hollow nodes on `--bg` with a `--border` stroke; everything — including the 'i' dot and hyphen — uses `--border`, so the wordmark is a quiet sign-off like upstream's | generated from `pipeline/wordmark.py`; no font file |
 
-## 3. The nav's bracket list
+## 3. The sidebar rail
 
-The most particular thing in the layout, so it is spelled out:
+The sidebar is a reading path, not a sitemap. Keep it within these limits:
+
+| Rule | Limit | Why |
+| --- | --- | --- |
+| Visible pages | 20 | more than this turns the rail into a scrollable sitemap |
+| Visible groups | 6 | six is enough to separate start, guides, operations, reference and project |
+| Pages per group | 7 | longer groups hide their own headings and become a wall |
+| Group title | 12 characters | headings are uppercase micro-labels, not sentences |
+| Page label | 16 characters | the label is a wayfinding cue; the page title carries the full wording |
+| Untitled group | exactly 1 page | only the landing page may stand alone |
+| Nesting | one level | no collapsibles, accordions or third-level links |
+
+If a new page does not fit, move a detail page behind a visible index page and
+mark it `sidebar=False`, or replace a page rather than add one. Hidden pages still
+build, appear in search and the sitemap, and are linked from their index.
+
+The rail itself:
 
 * `li` is a flex row and the link carries `padding-block: 5px; margin-block: -5px`
   (`li + li { margin-top: 10px }`). The flex row is what stops the negative margins
   collapsing into the `li` and turning the pitch into 35px — a bug worth remembering.
-* The row is `[` + a 2ch cell + `]` + `0.625rem` + the label. The dash is **drawn**
-  (`0.75em × 0.09em`, `translate: 0 0.05em`), not typed, so nothing shifts when it appears.
-* The current page's dash is shown by `[data-slot="fill"][data-state="current"]` (the
-  sticky phone row) or `a[aria-current="page"]`; hover shows it too.
-* Group titles are **left-aligned with the brackets' ink**, not with the labels: they carry
-  `margin-inline-start: var(--bracket-bearing)` while the container's left padding is
-  `calc(var(--edge) - var(--bracket-bearing))`.
-* Labels are one line each with an ellipsis; the sidebar's width is chosen so no label needs
-  it (all 19 fit at the five-column width), and each link carries `title` for the ones that ever would.
+* The row is a **2ch × 1lh marker cell**, then `0.625rem`, then the label. The cell
+  holds no text. Its `::before` is the group's 1px spine; its `::after` is the 5px
+  node. The spine spans `-5px` to `+5px` so it crosses the 10px row gap; the first
+  and last rows stop at their node, and a one-item group has no spine.
+* Nodes are hollow (`--bg` fill, `--border` ring) and fill with `currentColor` on
+  the current row and on hover. There are no brackets, dashes or per-row icons.
+* Group titles stay on the **content edge**, not on the labels:
+  `margin-inline-start: var(--bracket-bearing)` and the sidebar gives the bearing
+  back in its padding. Labels sit one 2ch cell plus the gap to the right, so the
+  rail reads as a spine with the text hanging off it.
+* Labels are one line each with an ellipsis; the sidebar width is chosen so none
+  need it, and each link carries `title` for the ones that ever would.
+* The mobile section row keeps its bracket marker; it is a control, not the rail.
 
 ## 4. The rails' contents
 
@@ -191,9 +212,12 @@ and what makes a fence a session rather than a screenful of muted output.
    plus the components above. Smart punctuation (`'` `"` `--` `...`) is applied for you.
 6. To add the page to the site, list it in `nav.py` — that file is the single source of truth
    for the sidebar order, the prev/next pager, the search index order, `llms.txt` and
-   `sitemap.xml`.
-7. **Nav labels are short** (1–2 words, ≤ 20 characters). They may differ from the page
-   title, which is what gives the h1 its full wording.
+   `sitemap.xml`. A primary page joins a group; a detail page goes behind a visible index
+   page with `sidebar=False` and is still built, searched and sitemapped.
+7. **Nav labels are short** (1–2 words, ≤ 16 characters); group titles are ≤ 12. They may
+   differ from the page title, which is what gives the h1 its full wording.
+8. **Respect the sidebar budget** (≤ 20 visible pages, ≤ 6 groups, ≤ 7 per group). Do not
+   raise the limit to fit a page — hide it behind an index or merge it with a neighbour.
 
 `--8<-- "CHANGELOG.md"` inlines a repository file, so release notes stay single-sourced.
 

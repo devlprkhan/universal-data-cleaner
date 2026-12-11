@@ -163,6 +163,8 @@ ICONS = {
 BRACKET = (
     '<span data-slot="box" aria-hidden="true">[<span data-slot="fill"></span>]</span>'
 )
+# The docs rail: a fixed-width cell; the spine and pixel node are drawn in CSS.
+RAIL = '<span data-slot="box" aria-hidden="true"></span>'
 # The sticky row names the current page as the nav marks it: "[-] Intro".
 BRACKET_CURRENT = BRACKET.replace(
     'data-slot="fill"', 'data-slot="fill" data-state="current"'
@@ -263,10 +265,13 @@ def _docs_nav(page: Page) -> str:
             f'<li><a href="{page_href(item.slug, page.depth)}" title="{esc(item.title)}"'
             + (CURRENT if item.slug == page.slug else "")
             + ">"
-            + BRACKET
+            + RAIL
             + f'<span data-slot="label">{esc(item.title)}</span></a></li>'
             for item in group.items
+            if item.sidebar
         )
+        if not rows:
+            continue
         title = group.title if group.title != section.title else None
         if title:
             heading = f'<span data-slot="group-title" id="docs-nav-{index}">{esc(title)}</span>'
@@ -333,19 +338,20 @@ def _pagination(page: Page) -> str:
     if section is None:
         return ""
     order = page_order(section)
+    pages = section.nav_pages
     if page.slug not in order:
         return ""
     index = order.index(page.slug)
     links: list[str] = []
     if index > 0:
-        previous = section.pages[index - 1]
+        previous = pages[index - 1]
         links.append(
             f'<a href="{page_href(previous.slug, page.depth)}" rel="prev">'
             f"<small>{esc(STRINGS['previous'])}</small>"
             f"<span>{esc(previous.title)}</span></a>"
         )
     if index + 1 < len(order):
-        following = section.pages[index + 1]
+        following = pages[index + 1]
         links.append(
             f'<a href="{page_href(following.slug, page.depth)}" rel="next">'
             f"<small>{esc(STRINGS['next'])}</small>"

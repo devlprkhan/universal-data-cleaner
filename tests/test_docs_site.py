@@ -23,6 +23,18 @@ def test_site_builds_at_the_root(tmp_path: Path) -> None:
     assert not (out / "docs").exists()
 
 
+def test_sidebar_groups_hide_individual_adrs(tmp_path: Path) -> None:
+    out = tmp_path / "site"
+    assert build.main(out=out) == 0
+
+    home = (out / "index.html").read_text(encoding="utf-8")
+    assert ">Guides</span>" in home
+    assert "ADR 0001: hardening strategy" not in home
+
+    # Pages kept out of the sidebar are still built and reachable from Decisions.
+    assert (out / "adr" / "0001-production-hardening-strategy" / "index.html").is_file()
+
+
 def test_pages_and_assets_use_root_paths(tmp_path: Path) -> None:
     out = tmp_path / "site"
     assert build.main(out=out) == 0
