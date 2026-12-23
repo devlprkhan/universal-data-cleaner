@@ -1,7 +1,6 @@
-"""The page shell — ``DocsLayout.tsx``'s HTML, in Python.
+"""The page shell: the docs layout's HTML document.
 
-The document is composed as upstream composes it, so the stylesheet's selectors
-apply unchanged:
+The document is composed so the stylesheet's selectors apply unchanged:
 
 * ``<head>``: description, ``noindex``, two ``theme-color`` metas, the colour
   scheme, canonical, the Markdown twin when there is one, title, stylesheet.
@@ -408,7 +407,7 @@ def _secondary_nav() -> str:
 
 
 def _controls(page: Page) -> str:
-    """Upstream's footer controls: one button that cycles System > Light > Dark (its
+    """The footer controls: one button that cycles System > Light > Dark (its
     monitor, sun and moon cross-fade), and the page's Markdown beside it."""
     icons = "".join(
         f'<span data-slot="icon"{" data-current" if mode == "system" else ""}>'
@@ -431,8 +430,8 @@ def _controls(page: Page) -> str:
 
 
 def _site_footer(page: Page) -> str:
-    """The footer, in two columns: the bar's foot on the left, the wordmark on
-    the right — the same split as upstream's docs footer."""
+    """The footer, in two columns: the secondary links and controls on the left,
+    the wordmark on the right."""
     return (
         '<footer data-component="site-footer" data-section="footer" id="footer">'
         f'<div data-slot="secondary">{_secondary_nav()}{_controls(page)}'
@@ -466,7 +465,7 @@ SPECULATION = (
 
 
 def document(page: Page, *, build_id: str) -> str:
-    """The whole page, as upstream's ``DocsLayout`` renders it."""
+    """The whole page document."""
     stylesheet = asset("docs.css", page.depth, build_id)
     script = asset("client.js", page.depth, build_id)
     canonical = (

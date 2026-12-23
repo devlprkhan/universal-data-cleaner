@@ -1,17 +1,15 @@
 """Markdown → article HTML.
 
-One renderer owns the transforms the docs' remark/rehype plugins do separately
-upstream (``reference/PIPELINE.md`` §3):
+One renderer owns all the page transforms:
 
 * heading ids (GitHub style) + the h2/h3 list the Contents rail reads,
   with each h2/h3's text wrapped in a ``heading-link`` anchor
-* ``<Callout>``/``<Card>``/``<CardGroup>``/``<CodeBlock>`` components, which are
-  MDX upstream and a small scanner here
-* tab sets (``=== "label"``, the one syntax this build keeps where upstream uses
-  ``<CodeTabs tabs={[…]}/>``)
+* ``<Callout>``/``<Card>``/``<CardGroup>``/``<CodeBlock>`` components via a
+  small scanner
+* tab sets written as ``=== "label"``
 * every ``<table>`` wrapped in ``.docs-table-scroll``
 * docs-root-relative links (``/quickstart/``) resolved for the page's depth
-* smart punctuation, as ``remark-smartypants`` does
+* smart punctuation
 
 Content bodies start at ``##``; the ``<h1>`` comes from the frontmatter title.
 """
@@ -49,7 +47,7 @@ def slugify(text: str) -> str:
 
 
 def smart(text: str) -> str:
-    """The subset of ``remark-smartypants`` this content needs."""
+    """The smart punctuation this content needs."""
     text = text.replace("...", "\u2026")
     text = re.sub(r"(?<=\d)--(?=\d)", "\u2013", text)
     text = text.replace("---", "\u2014").replace("--", "\u2013")

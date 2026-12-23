@@ -1,6 +1,8 @@
 """The docs build pipeline: one module per step of the docs build.
 
-Mirrors ``services/site/src/docs`` upstream, where each transform is its own
-module (``frontmatter.ts``, ``rehype-headings.ts``, ``rehype-shiki.ts``,
-``script/build.ts``). See ``reference/PIPELINE.md`` for that mapping.
+``frontmatter`` parses page metadata, ``render`` turns Markdown into article
+HTML, ``code`` builds code frames, ``api`` generates the API reference,
+``shell`` assembles the page document, ``search`` writes the search index,
+``extras`` writes Markdown twins and side artefacts, ``snippets`` inlines
+repository files, and ``checks`` validates the built output.
 """

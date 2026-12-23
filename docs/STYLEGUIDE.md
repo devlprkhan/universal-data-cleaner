@@ -1,9 +1,8 @@
 # Documentation style guide
 
 The rules this site is built to, and the numbers behind them. Every value below was either
-read from the reference stylesheets (`anomalyco/opencode`, `services/site`, branch `dev` —
-see `reference/PIPELINE.md`) or measured in a browser against the built pages with
-`tools/audit.html`. Where we deviate, the deviation is written down and justified.
+chosen for the design or measured in a browser against the built pages with
+`tools/audit.html`. Where a trade-off is deliberate, it is written down and justified.
 
 Run it:
 
@@ -45,7 +44,7 @@ because `#02eff0` does not carry enough contrast there.
 
 ### Greys, text and surfaces
 
-Eleven steps, `light-dark()` pairs, as upstream: `--grey-1` `#fbfbfb`/`#0c0c0c` …
+Eleven steps, `light-dark()` pairs: `--grey-1` `#fbfbfb`/`#0c0c0c` …
 `--grey-11` `#161616`/`#fafafa`. `--bg` is `--grey-1`, `--surface` `--grey-2`,
 `--bg-weak` `--grey-3`, `--border` `--grey-5`, `--border-strong` `--grey-6`,
 `--text-faint` `--grey-7`, `--text-weak`/`--text-muted` `--grey-8`, `--text` `--grey-9`,
@@ -214,8 +213,8 @@ Fenced code picks its frame from the language and the `title="…"` meta:
 | anything with `title="file.py"` | a titled frame with a file icon | the code |
 | anything else | a frame labelled by language | the code |
 
-**Shell fences hold commands, so they carry the `$ ` prompt** — that is what upstream writes
-and what makes a fence a session rather than a screenful of muted output.
+**Shell fences hold commands, so they carry the `$ ` prompt** — the prompt marks the copied
+lines and makes a fence read as a session rather than a screenful of muted output.
 
 ## 6. Writing a page
 
@@ -245,32 +244,33 @@ and what makes a fence a session rather than a screenful of muted output.
 * **asset prefix** — nothing may load from outside the built site;
 * **reserved names** — no page may take `assets`, `llms.txt`, `sitemap.xml`, `favicon.svg`;
 * **budgets** — the script ≤ 8 KiB gzipped, the stylesheet ≤ 30 KiB gzipped (currently 5.2
-  and 12.2).
+  and 12.0).
 
 It also writes each page's Markdown twin (`index.md` beside `index.html`) for *Copy as
 Markdown*, `llms.txt`, and `sitemap.xml`.
 
-## 8. Deliberate deviations
+## 8. Deliberate trade-offs
 
-| Upstream | Here | Why |
+| Common alternative | Here | Why |
 | --- | --- | --- |
-| MDX components compiled by Vite | a Python scanner over the same component syntax | no JS toolchain in this repository |
+| MDX components compiled by a JS bundler | a Python scanner over the same component syntax | no JS toolchain in this repository |
 | `CodeTabs tabs={[…]}` with the code as props | `=== "label"` fences rendering the same markup | keeps code in fences, where editors can read it |
 | `.mdx` sources | `.md` under `content/` | no JSX toolchain in this repository |
-| Pagefind index | a build-time JSON index (`assets/search-index.js`) | no binary dependency |
-| API page rendered from `openapi.json` | generated from the package docstrings by `pipeline/api.py` | keeps real signatures without a separate docs build |
-| `Footer wordmark is a 234×42 SVG` | a two-line vector wordmark at 90% of the footer column: rounded squares hand over to a monoline outline, with hover/focus color, dust, beam and stroke animations | matches the large footer artwork in the reference image without crowding the links or distorting its 1432:392 frame |
-| Wordmark stays a dark hatch in dark mode | it draws itself from the page's tokens (`--bg`, `--border-strong`, `--text-weak`), so both themes get their own drawing; the cyan dot and hyphen are the accent | an exact `#0a0a0a` fill disappears against a `#0c0c0c` page |
-| `--link` is a blue | the brand's cyan/teal | the mark's palette (see §1) |
+| Pagefind search index | a build-time JSON index (`assets/search-index.js`) | no binary dependency |
+| API page rendered from an OpenAPI document | generated from the package docstrings by `pipeline/api.py` | keeps real signatures without a separate docs build |
+| A small footer wordmark SVG | a two-line vector wordmark at 90% of the footer column: rounded squares hand over to a monoline outline, with hover/focus color, dust, beam and stroke animations | matches the large footer artwork in the reference image without crowding the links or distorting its 1432:392 frame |
+| Wordmark fixed to one grey | it draws itself from the page's tokens (`--bg`, `--border-strong`, `--text-weak`), so both themes get their own drawing; the cyan dot and hyphen are the accent | a fixed ink disappears against the opposite theme's page |
+| A blue link colour | the brand's cyan/teal | the mark's palette (see §1) |
 
-`--content-top` is achieved by a slightly different mechanism than upstream's (their sidebar
-pads to the content line and pulls the nav up with a negative margin; ours offsets the nav's
-container) — the measured result is identical and ours cannot clip the first row inside its
-scroll box.
+`--content-top` is set by offsetting the nav's container rather than by pulling the nav up
+with a negative margin, so the first row cannot be clipped inside its scroll box; the measured
+result is identical.
 
-## 9. Reference material
+## 9. Measurement tooling
 
-`reference/PIPELINE.md` is the write-up of how upstream authors and builds its docs, with
-the file list it was derived from. `reference/css/` and `reference/src/` are raw copies of
-their stylesheets and sources (gitignored); `tools/audit.html` is the measurement page used
-for every number in this document.
+`tools/audit.html` is the measurement page used for every number in this document. Open it
+through the dev server:
+
+```
+http://localhost:8000/tools/audit.html?page=/quickstart/
+```

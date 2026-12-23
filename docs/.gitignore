@@ -8,8 +8,3 @@ _probe2.py
 _tools_scratch/
 tools/_*.py
 tools/check_*.py
-
-# Raw sources pulled from the reference repository (third-party; not ours to publish).
-# PIPELINE.md stays tracked: it is our own write-up.
-reference/css/
-reference/src/

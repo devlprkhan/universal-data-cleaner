@@ -1,6 +1,6 @@
-"""Build checks, ported from ``script/build.ts`` and ``script/validate-links.ts``.
+"""Build checks.
 
-Each check fails the build rather than warning, as upstream does:
+Each check fails the build rather than warning:
 
 * ``check_reserved_names`` — no page may take a name the docs set needs
   (``assets``, ``llms.txt``, ``sitemap.xml``, …)

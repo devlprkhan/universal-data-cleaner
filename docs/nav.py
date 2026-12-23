@@ -1,10 +1,9 @@
 """The documentation navigation manifest.
 
 The single source of truth for the sidebar, the previous/next pager, the search
-index order, ``llms.txt`` and ``sitemap.xml`` — the job ``lib/navigation.ts``
-does upstream (see ``reference/PIPELINE.md``).
+index order, ``llms.txt`` and ``sitemap.xml``.
 
-Structure mirrors upstream:
+The structure:
 
 * :class:`Section` — a docs set: its key, display title, landing slug and groups.
 * :class:`Group` — a sidebar group; ``title`` omitted means the group renders
@@ -180,7 +179,7 @@ def depth_of(slug: str) -> int:
 
 
 def section_of(slug: str) -> Section:
-    """The section a slug belongs to, falling back to the first (as upstream does)."""
+    """The section a slug belongs to, falling back to the first section."""
     for section in SECTIONS:
         if any(item.slug == slug for item in section.pages):
             return section

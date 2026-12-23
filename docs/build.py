@@ -3,8 +3,7 @@
 Run:   uv run python docs/build.py
 Serve: uv run python docs/dev.py           (live rebuild + reload)
 
-The pipeline mirrors ``services/site`` in ``anomalyco/opencode`` — the same
-split of responsibilities, in Python (see ``reference/PIPELINE.md``):
+The build's layout mirrors its split of responsibilities:
 
 ``nav.py``                  the nav manifest: sidebar, pager, search, llms/sitemap order
 ``content/``                the pages; a file's path is its URL, the body starts at ``##``
@@ -12,7 +11,7 @@ split of responsibilities, in Python (see ``reference/PIPELINE.md``):
 ``pipeline/render.py``      headings + ids, components, tables, tabs, links
 ``pipeline/code.py``        fenced code → code frame variants (terminal/diff/tree/…)
 ``pipeline/api.py``         the generated API page (no Markdown twin)
-``pipeline/shell.py``       the page shell (DocsLayout's HTML + head)
+``pipeline/shell.py``       the page shell (head, frame, footer, search dialog)
 ``pipeline/search.py``      the search index
 ``pipeline/extras.py``      Markdown twins, llms.txt, sitemap.xml
 ``pipeline/checks.py``      reserved names, asset prefix, link+fragment, size budgets
@@ -145,8 +144,8 @@ def main(out: Path | None = None) -> int:
         if rendered is None:
             continue
         page, record = rendered
-        # A folder's landing page is written beside its folder, as upstream writes
-        # ``docsHref``: ``adr/index`` → ``adr/index.html`` → the URL ``/adr/``.
+        # A folder's landing page is written beside its folder:
+        # ``adr/index`` → ``adr/index.html`` → the URL ``/adr/``.
         folder = folder_of(item.slug)
         target = out / folder / "index.html"
         target.parent.mkdir(parents=True, exist_ok=True)

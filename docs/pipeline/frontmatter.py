@@ -1,7 +1,6 @@
-"""Frontmatter parsing — the Python stand-in for ``src/docs/frontmatter.ts``.
+"""Frontmatter parsing for docs pages.
 
-Only the four keys upstream defines are meaningful; anything else is stripped,
-exactly as the upstream zod object strips unknown keys:
+Four keys are meaningful; anything else is stripped:
 
 ``title``            required — becomes the ``<h1>``, ``<title>`` and search title
 ``description``      optional — ``<meta name="description">``

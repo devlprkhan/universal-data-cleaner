@@ -4,8 +4,8 @@ The artwork lives in ``theme/wordmark.svg`` — rounded squares for the dusty le
 letters handing over to a rounded monoline outline for the clean right letters.
 It is inlined here rather than linked so the page's own CSS variables can tint
 the ink and the mark follows the theme toggle. At rest it uses the theme's
-``--border`` ink, matching the reference footer wordmark; hovering or focusing
-it shifts the ink to its original muted teal, lights the dust dots in sequence,
+quiet ``--border`` ink; hovering or focusing it shifts the ink to muted teal,
+lights the dust dots in sequence,
 sweeps a highlight beam across the ink, and draws in the outline strokes.
 Reduced-motion users get the lit dots without the animation.
 
