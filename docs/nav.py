@@ -1,4 +1,4 @@
-"""The v2 navigation manifest.
+"""The documentation navigation manifest.
 
 The single source of truth for the sidebar, the previous/next pager, the search
 index order, ``llms.txt`` and ``sitemap.xml`` — the job ``lib/navigation.ts``

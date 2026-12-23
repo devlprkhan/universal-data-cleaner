@@ -17,8 +17,8 @@ PAGES = (
     "/api/",
     "/changelog/",
     "/adr/",
-    "/assets/v2.css",
-    "/assets/v2.js",
+    "/assets/docs.css",
+    "/assets/client.js",
     "/assets/search-index.js",
 )
 

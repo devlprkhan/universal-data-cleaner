@@ -467,8 +467,8 @@ SPECULATION = (
 
 def document(page: Page, *, build_id: str) -> str:
     """The whole page, as upstream's ``DocsLayout`` renders it."""
-    stylesheet = asset("v2.css", page.depth, build_id)
-    script = asset("v2.js", page.depth, build_id)
+    stylesheet = asset("docs.css", page.depth, build_id)
+    script = asset("client.js", page.depth, build_id)
     canonical = (
         BASE_URL
         if page.slug in ("", "index")

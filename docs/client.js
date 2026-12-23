@@ -1,4 +1,4 @@
-/* Universal Data Cleaner — docs v2 client.
+/* Universal Data Cleaner — docs client.
    Islands only: theme, copy, menus, contents spy, search. No framework. */
 
 (() => {

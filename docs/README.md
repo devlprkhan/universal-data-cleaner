@@ -10,10 +10,10 @@ uv run python docs/dev.py             # rebuild on change + serve at localhost:8
 uv run python docs/build.py           # build site/ once
 ```
 
-`dev.py` watches `content/`, `theme/`, `pipeline/`, `nav.py` and `build.py`,
-rebuilds on every save, serves the built site at <http://localhost:8000/>, and
-reloads the page after a rebuild. CI runs `docs/build.py` and publishes `site/` to
-GitHub Pages.
+`dev.py` watches `content/`, `styles/`, `client.js`, `theme/`, `pipeline/`,
+`nav.py` and `build.py`, rebuilds on every save, serves the built site at
+<http://localhost:8000/>, and reloads the page after a rebuild. CI runs
+`docs/build.py` and publishes `site/` to GitHub Pages.
 
 ## Layout
 
@@ -23,10 +23,12 @@ docs/
   nav.py                 the nav manifest: sidebar order, pager, search, llms/sitemap
   dev.py                 rebuild on change + local server with live reload
   content/               the pages (a file's path is its URL; bodies start at ##)
+  styles/
+    docs.css             tokens → shell → components → responsive
+  client.js              theme, copy, menus, Contents spy, ⌘K search
   theme/
-    v2.css               tokens → shell → components → responsive
-    v2.js                theme, copy, menus, Contents spy, ⌘K search
     logo.svg favicon.svg the mark and its favicon
+    wordmark.svg         the inline footer wordmark
   pipeline/
     frontmatter.py       title / description / noindex / tableOfContents
     render.py            headings + ids, components, tables, tabs, links

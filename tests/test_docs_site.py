@@ -43,6 +43,12 @@ def test_pages_and_assets_use_root_paths(tmp_path: Path) -> None:
     assert 'data-base=""' in home
     assert "Docs v1" not in home
     assert 'href="docs/' not in home
+    assert (out / "assets" / "docs.css").is_file()
+    assert (out / "assets" / "client.js").is_file()
+    assert not (out / "assets" / "v2.css").exists()
+    assert not (out / "assets" / "v2.js").exists()
+    assert 'href="assets/docs.css?v=' in home
+    assert 'src="assets/client.js?v=' in home
     assert (
         '<link rel="canonical" '
         'href="https://devlprkhan.github.io/universal-data-cleaner/"'

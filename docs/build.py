@@ -16,6 +16,9 @@ split of responsibilities, in Python (see ``reference/PIPELINE.md``):
 ``pipeline/search.py``      the search index
 ``pipeline/extras.py``      Markdown twins, llms.txt, sitemap.xml
 ``pipeline/checks.py``      reserved names, asset prefix, link+fragment, size budgets
+``styles/docs.css``         the single stylesheet, tokens → shell → components → responsive
+``client.js``               islands: theme, copy, menus, Contents spy, ⌘K search
+``theme/``                  the mark, favicon and inline footer wordmark
 """
 
 from __future__ import annotations
@@ -35,28 +38,30 @@ from pipeline import api, checks, extras, frontmatter, search, shell, snippets  
 from pipeline.render import Renderer  # noqa: E402
 
 CONTENT = HERE / "content"
+STYLESHEET = HERE / "styles" / "docs.css"
+SCRIPT = HERE / "client.js"
 THEME = HERE / "theme"
 OUT = ROOT / "site"
 
 BASE_URL = "https://devlprkhan.github.io/universal-data-cleaner/"
-BUDGETS = {"assets/v2.js": 8 * 1024, "assets/v2.css": 30 * 1024}
+BUDGETS = {"assets/client.js": 8 * 1024, "assets/docs.css": 30 * 1024}
 
 
 def build_id() -> str:
-    """A cache-buster that changes whenever a theme file changes."""
-    stamps = [
-        (THEME / name).stat().st_mtime
-        for name in ("v2.css", "v2.js")
-        if (THEME / name).exists()
-    ]
+    """A cache-buster that changes whenever a client asset changes."""
+    stamps = [path.stat().st_mtime for path in (STYLESHEET, SCRIPT) if path.exists()]
     return str(int(max(stamps))) if stamps else "0"
 
 
 def copy_assets(out: Path) -> None:
     assets = out / "assets"
     assets.mkdir(parents=True, exist_ok=True)
-    for name in ("v2.css", "v2.js", "logo.svg", "favicon.svg"):
-        source = THEME / name
+    for source, name in (
+        (STYLESHEET, "docs.css"),
+        (SCRIPT, "client.js"),
+        (THEME / "logo.svg", "logo.svg"),
+        (THEME / "favicon.svg", "favicon.svg"),
+    ):
         if source.exists():
             shutil.copy2(source, assets / name)
 

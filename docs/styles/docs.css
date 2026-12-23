@@ -1,5 +1,5 @@
 /* =========================================================================
-   Universal Data Cleaner — docs v2
+   Universal Data Cleaner — docs
    Design system: see DESIGN.md (opencode.ai/docs layout).
 
    Reading order: tokens → base → shell → top bar → sidebar → section nav →
@@ -1220,7 +1220,7 @@ input {
   margin: 0 0 1.5rem;
 }
 
-/* Cards 3: v2's card, its title a mono label. 1px border, 1rem inside, the surface on hover. */
+/* Cards 3: the docs card, its title a mono label. 1px border, 1rem inside, the surface on hover. */
 [data-component="docs-card"] {
   display: flex;
   flex-direction: column;

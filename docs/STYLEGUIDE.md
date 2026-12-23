@@ -13,9 +13,10 @@ uv run python docs/build.py           # build site/ once
 uv run python -m http.server 8000 --directory site   # serve the build yourself
 ```
 
-`dev.py` watches `content/`, `theme/`, `pipeline/`, `nav.py` and `build.py`, rebuilds on
-every save, serves the built site at http://localhost:8000/, and reloads the page after a
-rebuild. Pass `--port 8080` for another port.
+`dev.py` watches `content/`, `styles/`, `client.js`, `theme/`, `pipeline/`, `nav.py`
+and `build.py`, rebuilds on every save, serves the built site at
+http://localhost:8000/, and reloads the page after a rebuild. Pass `--port 8080` for
+another port.
 
 Then measure it rather than eyeball it:
 
@@ -25,7 +26,7 @@ Then measure it rather than eyeball it:
 
 ## 1. Tokens
 
-All of it lives in `:root` at the top of `theme/v2.css`, so the theme can be retuned from
+All of it lives in `:root` at the top of `styles/docs.css`, so the theme can be retuned from
 one place.
 
 ### Brand
