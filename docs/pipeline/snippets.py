@@ -2,8 +2,8 @@
 
 The two pages that mirror repository files (``CHANGELOG.md``, ``ROADMAP.md``)
 stay single-sourced instead of being copied into ``content/``: the build inlines
-them, as MkDocs' ``pymdownx.snippets`` did for V1. Paths resolve against the
-repository root, then against the including file's directory.
+them recursively. Paths resolve against the repository root, then against the
+including file's directory.
 """
 
 from __future__ import annotations

@@ -1,9 +1,8 @@
 # Documentation style guide
 
 The rules this site is built to, and the numbers behind them. Every value below was either
-read from the reference stylesheets (`anomalyco/opencode`, `services/site`, branch `dev` —
-see `reference/PIPELINE.md`) or measured in a browser against the built pages with
-`tools/audit.html`. Where we deviate, the deviation is written down and justified.
+chosen for the design or measured in a browser against the built pages with
+`tools/audit.html`. Where a trade-off is deliberate, it is written down and justified.
 
 Run it:
 
@@ -13,9 +12,10 @@ uv run python docs/build.py           # build site/ once
 uv run python -m http.server 8000 --directory site   # serve the build yourself
 ```
 
-`dev.py` watches `content/`, `theme/`, `pipeline/`, `nav.py` and `build.py`, rebuilds on
-every save, serves the built site at http://localhost:8000/, and reloads the page after a
-rebuild. Pass `--port 8080` for another port.
+`dev.py` watches `content/`, `styles/`, `client.js`, `theme/`, `pipeline/`, `nav.py`
+and `build.py`, rebuilds on every save, serves the built site at
+http://localhost:8000/, and reloads the page after a rebuild. Pass `--port 8080` for
+another port.
 
 Then measure it rather than eyeball it:
 
@@ -25,7 +25,7 @@ Then measure it rather than eyeball it:
 
 ## 1. Tokens
 
-All of it lives in `:root` at the top of `theme/v2.css`, so the theme can be retuned from
+All of it lives in `:root` at the top of `styles/docs.css`, so the theme can be retuned from
 one place.
 
 ### Brand
@@ -44,7 +44,7 @@ because `#02eff0` does not carry enough contrast there.
 
 ### Greys, text and surfaces
 
-Eleven steps, `light-dark()` pairs, as upstream: `--grey-1` `#fbfbfb`/`#0c0c0c` …
+Eleven steps, `light-dark()` pairs: `--grey-1` `#fbfbfb`/`#0c0c0c` …
 `--grey-11` `#161616`/`#fafafa`. `--bg` is `--grey-1`, `--surface` `--grey-2`,
 `--bg-weak` `--grey-3`, `--border` `--grey-5`, `--border-strong` `--grey-6`,
 `--text-faint` `--grey-7`, `--text-weak`/`--text-muted` `--grey-8`, `--text` `--grey-9`,
@@ -83,9 +83,10 @@ Corners are square everywhere. `--row-height: 2.75rem` for touch rows.
 Motion is colour only, at 150ms, with `--ease-out: cubic-bezier(.23, 1, .32, 1)`; nothing
 animates under `prefers-reduced-motion`.
 
-The bracket lists carry `--bracket-bearing: calc(var(--mono-size) * 0.154)` (2.31px at
-15px): the side bearing of `[`, which the container's padding gives back so the bracket's
-ink lands on the content edge.
+The sidebar uses `--bracket-bearing: calc(var(--mono-size) * 0.154)` (2.31px at 15px) as
+an optical bearing: the container's padding gives it back so group titles land on the
+content edge, with the rail one character cell in from that edge. The token keeps its
+name because the footer's secondary links still use bracket rows.
 
 ## 2. The shell
 
@@ -108,9 +109,13 @@ ink lands on the content edge.
   footer[data-component=site-footer]
     div[data-slot=secondary]                        ← links, controls, ©2026 Haseeb Khan
     div[data-slot=main]
-      svg[data-component=wordmark]                  ← the blueprint wordmark
+      svg[data-component=wordmark]                  ← the footer wordmark
   div[data-component=site-search] > dialog[data-search-dialog]
 ```
+
+The lockup beside the logo shows the section label and the package's current version
+(`data_cleaner.__version__`), linked to the changelog, so the release is visible in the
+header on every page and size.
 
 Desktop grid: `var(--sidebar-width) minmax(0, 1fr) var(--aside-width)` — both rails sticky
 at `100dvh`, the frame ending at the footer. The sidebar is one of five equal page columns
@@ -130,24 +135,58 @@ topbar, the section row and the Contents row take over and the rails are hidden.
 | Code frame header | 2.5rem | measured 40px |
 | Table | 12px cells, 1px full grid, `--code-head` head | the head is a band, the cells a grid |
 | Footer links | foot of the sidebar; the footer carries them on phones | aligns with the nav above |
-| Footer mark | a pixel-block SVG drawn in the page's muted inks: hatch and outline `--border`, hollow nodes on `--bg` with a `--border` stroke; everything — including the 'i' dot and hyphen — uses `--border`, so the wordmark is a quiet sign-off like upstream's | generated from `pipeline/wordmark.py`; no font file |
+| Footer mark | a quiet vector SVG drawn in the page's inks: rounded squares for the dusty left letters (`univer`, `data`) handing over to a rounded monoline outline for the clean right letters (`sal-`, `cleaner`) | inlined from `theme/wordmark.svg` by `pipeline/wordmark.py`; no font or image file; sits at 90% of the footer's reading column (100% on phones) at its own 1432:392 aspect ratio |
 
-## 3. The nav's bracket list
+The mark is still at rest, drawn in the same quiet ink as the reference footer
+wordmark: the theme's `--border` (`light-dark(#e0e0e0, #2e2e2e)`). On
+hover/focus the ink transitions to its original muted teal
+(`light-dark(#6b8589, #4d6d72)`), the dim dust dots light up in a staggered sequence,
+a `--hi` highlight beam sweeps across the ink, and the outline strokes draw in; all
+of it is gated by `prefers-reduced-motion`, which keeps only the lit dots and skips
+the 0.2s fill transition. Its ink and highlight are CSS variables (`--q`, falling
+back to `--udc-quiet`, then `--border`, then `#e0e0e0`/`#2e2e2e`, and `--hi` as
+`light-dark(#087579, #02eff0)`), so the footer follows the theme toggle without a
+second file. Keep the artwork on its 26-unit
+grid (viewBox `-14 -14 1432 392`, squares 21 wide with `rx=6`, outline `stroke-width=.8`
+at `scale(26)`), and keep the embedded C2PA metadata out of the file: it is not part of
+the drawing and would only add page weight.
 
-The most particular thing in the layout, so it is spelled out:
+## 3. The sidebar rail
+
+The sidebar is a reading path, not a sitemap. Keep it within these limits:
+
+| Rule | Limit | Why |
+| --- | --- | --- |
+| Visible pages | 20 | more than this turns the rail into a scrollable sitemap |
+| Visible groups | 6 | six is enough to separate start, guides, operations, reference and project |
+| Pages per group | 7 | longer groups hide their own headings and become a wall |
+| Group title | 12 characters | headings are uppercase micro-labels, not sentences |
+| Page label | 16 characters | the label is a wayfinding cue; the page title carries the full wording |
+| Untitled group | exactly 1 page | only the landing page may stand alone |
+| Nesting | one level | no collapsibles, accordions or third-level links |
+
+If a new page does not fit, move a detail page behind a visible index page and
+mark it `sidebar=False`, or replace a page rather than add one. Hidden pages still
+build, appear in search and the sitemap, and are linked from their index.
+
+The rail itself:
 
 * `li` is a flex row and the link carries `padding-block: 5px; margin-block: -5px`
   (`li + li { margin-top: 10px }`). The flex row is what stops the negative margins
   collapsing into the `li` and turning the pitch into 35px — a bug worth remembering.
-* The row is `[` + a 2ch cell + `]` + `0.625rem` + the label. The dash is **drawn**
-  (`0.75em × 0.09em`, `translate: 0 0.05em`), not typed, so nothing shifts when it appears.
-* The current page's dash is shown by `[data-slot="fill"][data-state="current"]` (the
-  sticky phone row) or `a[aria-current="page"]`; hover shows it too.
-* Group titles are **left-aligned with the brackets' ink**, not with the labels: they carry
-  `margin-inline-start: var(--bracket-bearing)` while the container's left padding is
-  `calc(var(--edge) - var(--bracket-bearing))`.
-* Labels are one line each with an ellipsis; the sidebar's width is chosen so no label needs
-  it (all 19 fit at the five-column width), and each link carries `title` for the ones that ever would.
+* The row is a **2ch × 1lh marker cell**, then `0.625rem`, then the label. The cell
+  holds no text. Its `::before` is the group's 1px spine; its `::after` is the 5px
+  node. The spine spans `-5px` to `+5px` so it crosses the 10px row gap; the first
+  and last rows stop at their node, and a one-item group has no spine.
+* Nodes are hollow (`--bg` fill, `--border` ring) and fill with `currentColor` on
+  the current row and on hover. There are no brackets, dashes or per-row icons.
+* Group titles stay on the **content edge**, not on the labels:
+  `margin-inline-start: var(--bracket-bearing)` and the sidebar gives the bearing
+  back in its padding. Labels sit one 2ch cell plus the gap to the right, so the
+  rail reads as a spine with the text hanging off it.
+* Labels are one line each with an ellipsis; the sidebar width is chosen so none
+  need it, and each link carries `title` for the ones that ever would.
+* The mobile section row keeps its bracket marker; it is a control, not the rail.
 
 ## 4. The rails' contents
 
@@ -178,8 +217,8 @@ Fenced code picks its frame from the language and the `title="…"` meta:
 | anything with `title="file.py"` | a titled frame with a file icon | the code |
 | anything else | a frame labelled by language | the code |
 
-**Shell fences hold commands, so they carry the `$ ` prompt** — that is what upstream writes
-and what makes a fence a session rather than a screenful of muted output.
+**Shell fences hold commands, so they carry the `$ ` prompt** — the prompt marks the copied
+lines and makes a fence read as a session rather than a screenful of muted output.
 
 ## 6. Writing a page
 
@@ -191,9 +230,12 @@ and what makes a fence a session rather than a screenful of muted output.
    plus the components above. Smart punctuation (`'` `"` `--` `...`) is applied for you.
 6. To add the page to the site, list it in `nav.py` — that file is the single source of truth
    for the sidebar order, the prev/next pager, the search index order, `llms.txt` and
-   `sitemap.xml`.
-7. **Nav labels are short** (1–2 words, ≤ 20 characters). They may differ from the page
-   title, which is what gives the h1 its full wording.
+   `sitemap.xml`. A primary page joins a group; a detail page goes behind a visible index
+   page with `sidebar=False` and is still built, searched and sitemapped.
+7. **Nav labels are short** (1–2 words, ≤ 16 characters); group titles are ≤ 12. They may
+   differ from the page title, which is what gives the h1 its full wording.
+8. **Respect the sidebar budget** (≤ 20 visible pages, ≤ 6 groups, ≤ 7 per group). Do not
+   raise the limit to fit a page — hide it behind an index or merge it with a neighbour.
 
 `--8<-- "CHANGELOG.md"` inlines a repository file, so release notes stay single-sourced.
 
@@ -205,33 +247,34 @@ and what makes a fence a session rather than a screenful of muted output.
 * **missing anchors** — every `#fragment` must exist as an `id` in the target;
 * **asset prefix** — nothing may load from outside the built site;
 * **reserved names** — no page may take `assets`, `llms.txt`, `sitemap.xml`, `favicon.svg`;
-* **budgets** — the script ≤ 8 KiB gzipped, the stylesheet ≤ 30 KiB gzipped (currently 5.2
-  and 12.2).
+* **budgets** — the script ≤ 8 KiB gzipped, the stylesheet ≤ 30 KiB gzipped (currently 4.9
+  and 11.9).
 
 It also writes each page's Markdown twin (`index.md` beside `index.html`) for *Copy as
 Markdown*, `llms.txt`, and `sitemap.xml`.
 
-## 8. Deliberate deviations
+## 8. Deliberate trade-offs
 
-| Upstream | Here | Why |
+| Common alternative | Here | Why |
 | --- | --- | --- |
-| MDX components compiled by Vite | a Python scanner over the same component syntax | no JS toolchain in this repository |
+| MDX components compiled by a JS bundler | a Python scanner over the same component syntax | no JS toolchain in this repository |
 | `CodeTabs tabs={[…]}` with the code as props | `=== "label"` fences rendering the same markup | keeps code in fences, where editors can read it |
 | `.mdx` sources | `.md` under `content/` | no JSX toolchain in this repository |
-| Pagefind index | a build-time JSON index (`assets/search-index.js`) | no binary dependency |
-| API page rendered from `openapi.json` | generated from the package docstrings by `pipeline/api.py` | keeps real signatures without a separate docs build |
-| `Footer wordmark is a 234×42 SVG` | a generated pixel-block blueprint: `universal / data-cleaner`, hatch fill, 1px outline, anchor nodes (`pipeline/wordmark.py`) | same technique as upstream's wordmark, in this project's letters |
-| Wordmark stays a dark hatch in dark mode | it draws itself from the page's tokens (`--bg`, `--border-strong`, `--text-weak`), so both themes get their own drawing; the cyan dot and hyphen are the accent | an exact `#0a0a0a` fill disappears against a `#0c0c0c` page |
-| `--link` is a blue | the brand's cyan/teal | the mark's palette (see §1) |
+| Pagefind search index | a build-time JSON index (`assets/search-index.js`) | no binary dependency |
+| API page rendered from an OpenAPI document | generated from the package docstrings by `pipeline/api.py` | keeps real signatures without a separate docs build |
+| A small footer wordmark SVG | a two-line vector wordmark at 90% of the footer column: rounded squares hand over to a monoline outline, with hover/focus color, dust, beam and stroke animations | matches the large footer artwork in the reference image without crowding the links or distorting its 1432:392 frame |
+| Wordmark fixed to one grey | it draws itself from the page's tokens (`--bg`, `--border-strong`, `--text-weak`), so both themes get their own drawing; the cyan dot and hyphen are the accent | a fixed ink disappears against the opposite theme's page |
+| A blue link colour | the brand's cyan/teal | the mark's palette (see §1) |
 
-`--content-top` is achieved by a slightly different mechanism than upstream's (their sidebar
-pads to the content line and pulls the nav up with a negative margin; ours offsets the nav's
-container) — the measured result is identical and ours cannot clip the first row inside its
-scroll box.
+`--content-top` is set by offsetting the nav's container rather than by pulling the nav up
+with a negative margin, so the first row cannot be clipped inside its scroll box; the measured
+result is identical.
 
-## 9. Reference material
+## 9. Measurement tooling
 
-`reference/PIPELINE.md` is the write-up of how upstream authors and builds its docs, with
-the file list it was derived from. `reference/css/` and `reference/src/` are raw copies of
-their stylesheets and sources (gitignored); `tools/audit.html` is the measurement page used
-for every number in this document.
+`tools/audit.html` is the measurement page used for every number in this document. Open it
+through the dev server:
+
+```
+http://localhost:8000/tools/audit.html?page=/quickstart/
+```

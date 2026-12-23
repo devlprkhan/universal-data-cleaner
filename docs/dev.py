@@ -8,8 +8,9 @@ response gets a small reload client, which polls ``/__build``; when a rebuild
 bumps the stamp the page reloads itself. Assets are served with ``no-store`` so a
 reload always shows the current CSS.
 
-Only the build's sources are watched — ``content/``, ``theme/``, ``pipeline/``,
-``nav.py`` and ``build.py``. A rebuild takes well under a second.
+Only the build's sources are watched — ``content/``, ``styles/``, ``client.js``,
+``theme/``, ``pipeline/``, ``nav.py`` and ``build.py``. A rebuild takes well under
+a second.
 """
 
 from __future__ import annotations
@@ -35,6 +36,8 @@ import build  # noqa: E402  (after sys.path)
 
 WATCH = (
     HERE / "content",
+    HERE / "styles",
+    HERE / "client.js",
     HERE / "theme",
     HERE / "pipeline",
     HERE / "nav.py",

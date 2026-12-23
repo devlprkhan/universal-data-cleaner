@@ -1,9 +1,7 @@
 """The search index.
 
-Upstream builds Pagefind per docs set and fails the build when a page's markup
-grows past its budgets. This build emits the same shape of data Pagefind would
-return — title, section, url, headings, text — as one JSON payload the client
-reads, so the palette can be judged without shipping a search binary.
+The build emits the search data — title, section, url, headings and text — as
+one JSON payload the client reads, so search needs no binary dependency.
 """
 
 from __future__ import annotations

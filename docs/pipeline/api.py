@@ -9,7 +9,7 @@ public object::
 parameters, returns, and public methods. The markup uses the same ``doc``
 classes the theme already styles (``.doc-heading``, ``.doc-signature``,
 ``.doc-contents``), so the reference keeps the look of the rest of the site
-without depending on a separate MkDocs build.
+without depending on a separate docs build.
 
 The generator reads the installed package through :mod:`inspect`; the build
 puts ``src/`` on ``sys.path`` first so the local sources are the source of

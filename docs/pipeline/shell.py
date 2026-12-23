@@ -1,7 +1,6 @@
-"""The page shell — ``DocsLayout.tsx``'s HTML, in Python.
+"""The page shell: the docs layout's HTML document.
 
-The document is composed as upstream composes it, so the stylesheet's selectors
-apply unchanged:
+The document is composed so the stylesheet's selectors apply unchanged:
 
 * ``<head>``: description, ``noindex``, two ``theme-color`` metas, the colour
   scheme, canonical, the Markdown twin when there is one, title, stylesheet.
@@ -25,6 +24,7 @@ from dataclasses import dataclass, field
 
 from nav import Section, depth_of, page_order
 
+from data_cleaner import __version__
 from pipeline.render import Heading
 from pipeline.wordmark import wordmark
 
@@ -163,6 +163,8 @@ ICONS = {
 BRACKET = (
     '<span data-slot="box" aria-hidden="true">[<span data-slot="fill"></span>]</span>'
 )
+# The docs rail: a fixed-width cell; the spine and pixel node are drawn in CSS.
+RAIL = '<span data-slot="box" aria-hidden="true"></span>'
 # The sticky row names the current page as the nav marks it: "[-] Intro".
 BRACKET_CURRENT = BRACKET.replace(
     'data-slot="fill"', 'data-slot="fill" data-state="current"'
@@ -219,21 +221,14 @@ def asset(name: str, depth: int, build_id: str) -> str:
 
 
 def _lockup(page: Page, host: str) -> str:
-    home = page_href("index", page.depth)
     section_title = page.section.title if page.section else "Docs"
-    rows = [
-        (home, "Docs", CURRENT, ""),
-        (REPO, "Source", "", ' target="_blank" rel="noopener"'),
-    ]
-    menu = "".join(
-        f'<a role="menuitem" href="{href}"{current}{external}>{esc(label)}</a>'
-        for href, label, current, external in rows
-    )
+    changelog = page_href("changelog", page.depth)
     return (
         f'<div data-component="docs-lockup" data-host="{host}">'
-        f'<button type="button" data-slot="trigger" aria-expanded="false" aria-haspopup="menu">'
-        f'<span data-slot="current">{esc(section_title)}</span>{ICONS["chevron"]}</button>'
-        f'<div data-slot="menu" role="menu" hidden>{menu}</div>'
+        f'<span data-slot="current">{esc(section_title)}</span>'
+        f'<a data-slot="version" href="{changelog}" '
+        f'aria-label="Version {esc(__version__)} — changelog" '
+        f'title="Current version">v{esc(__version__)}</a>'
         "</div>"
     )
 
@@ -263,10 +258,13 @@ def _docs_nav(page: Page) -> str:
             f'<li><a href="{page_href(item.slug, page.depth)}" title="{esc(item.title)}"'
             + (CURRENT if item.slug == page.slug else "")
             + ">"
-            + BRACKET
+            + RAIL
             + f'<span data-slot="label">{esc(item.title)}</span></a></li>'
             for item in group.items
+            if item.sidebar
         )
+        if not rows:
+            continue
         title = group.title if group.title != section.title else None
         if title:
             heading = f'<span data-slot="group-title" id="docs-nav-{index}">{esc(title)}</span>'
@@ -333,19 +331,20 @@ def _pagination(page: Page) -> str:
     if section is None:
         return ""
     order = page_order(section)
+    pages = section.nav_pages
     if page.slug not in order:
         return ""
     index = order.index(page.slug)
     links: list[str] = []
     if index > 0:
-        previous = section.pages[index - 1]
+        previous = pages[index - 1]
         links.append(
             f'<a href="{page_href(previous.slug, page.depth)}" rel="prev">'
             f"<small>{esc(STRINGS['previous'])}</small>"
             f"<span>{esc(previous.title)}</span></a>"
         )
     if index + 1 < len(order):
-        following = section.pages[index + 1]
+        following = pages[index + 1]
         links.append(
             f'<a href="{page_href(following.slug, page.depth)}" rel="next">'
             f"<small>{esc(STRINGS['next'])}</small>"
@@ -402,7 +401,7 @@ def _secondary_nav() -> str:
 
 
 def _controls(page: Page) -> str:
-    """Upstream's footer controls: one button that cycles System > Light > Dark (its
+    """The footer controls: one button that cycles System > Light > Dark (its
     monitor, sun and moon cross-fade), and the page's Markdown beside it."""
     icons = "".join(
         f'<span data-slot="icon"{" data-current" if mode == "system" else ""}>'
@@ -425,8 +424,8 @@ def _controls(page: Page) -> str:
 
 
 def _site_footer(page: Page) -> str:
-    """The footer, in two columns: the bar's foot on the left, the blueprint wordmark on
-    the right — the same split as upstream's docs footer."""
+    """The footer, in two columns: the secondary links and controls on the left,
+    the wordmark on the right."""
     return (
         '<footer data-component="site-footer" data-section="footer" id="footer">'
         f'<div data-slot="secondary">{_secondary_nav()}{_controls(page)}'
@@ -460,9 +459,9 @@ SPECULATION = (
 
 
 def document(page: Page, *, build_id: str) -> str:
-    """The whole page, as upstream's ``DocsLayout`` renders it."""
-    stylesheet = asset("v2.css", page.depth, build_id)
-    script = asset("v2.js", page.depth, build_id)
+    """The whole page document."""
+    stylesheet = asset("docs.css", page.depth, build_id)
+    script = asset("client.js", page.depth, build_id)
     canonical = (
         BASE_URL
         if page.slug in ("", "index")

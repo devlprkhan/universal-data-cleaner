@@ -1,6 +1,6 @@
 /* =========================================================================
-   Universal Data Cleaner — docs v2
-   Design system: see DESIGN.md (opencode.ai/docs layout).
+   Universal Data Cleaner — docs
+   Design system: see docs/STYLEGUIDE.md.
 
    Reading order: tokens → base → shell → top bar → sidebar → section nav →
    contents → article → code → tables → callouts → cards → footer → search →
@@ -123,8 +123,9 @@
   --token-output: var(--grey-8);
 
   --measure: calc(42 * var(--fs-read));
-  /* The bearing before a bracket list's "[": the group's padding shifts the whole list by
-     it while the sidebar's own padding gives it back, so the "[" ink lands on --edge. */
+  /* The optical bearing for a list's "[" and for the sidebar's group titles: the
+     container's padding shifts the list by it and the sidebar's own padding gives it
+     back, so the first glyph lands on --edge. The sidebar rail itself sits 1ch in. */
   --bracket-bearing: calc(var(--mono-size) * 0.154);
   /* Where OpenTUI Mono's cap sits inside a 20px line box: the section nav's top gives
      this back so the first row's cap lands on the content line. */
@@ -308,10 +309,9 @@ input {
   height: var(--logo-height);
 }
 
-[data-component="docs-lockup"] [data-slot="trigger"] {
+[data-component="docs-lockup"] [data-slot="current"] {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
   height: 100%;
   padding: 0 6px 0.65px;
   font: 700 15px/1 var(--font-mono);
@@ -319,75 +319,24 @@ input {
   letter-spacing: 0.01em;
   white-space: nowrap;
   color: var(--text-strong);
-  transition: background-color 120ms ease, color 120ms ease;
 }
 
-[data-component="docs-lockup"] [data-slot="trigger"] svg {
-  width: 10px;
-  height: 10px;
-  color: var(--text-weak);
-  transition: none;
-}
-
-[data-component="docs-lockup"] [data-slot="trigger"][aria-expanded="true"] svg {
-  transform: scaleY(-1);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  [data-component="docs-lockup"] [data-slot="trigger"]:hover {
-    background: color-mix(in srgb, var(--grey-4) 60%, transparent);
-    color: var(--text-strong);
-  }
-}
-
-[data-component="docs-lockup"] [data-slot="trigger"][aria-expanded="true"] {
-  background: var(--bg-weaker);
-}
-
-[data-component="docs-lockup"] [data-slot="menu"] {
-  position: absolute;
-  z-index: 12;
-  top: calc(100% + 9px);
-  inset-inline-start: -8px;
-  min-width: 11rem;
-  padding: 0;
-  background: var(--popover-bg);
-  box-shadow: var(--popover-shadow);
-}
-
-[data-component="docs-lockup"] [data-slot="menu"][hidden] {
-  display: none;
-}
-
-[data-component="docs-lockup"] [role="menuitem"] {
-  display: flex;
+[data-component="docs-lockup"] [data-slot="version"] {
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 0.5rem 0.875rem;
-  font: 400 15px/1.2 var(--font-mono);
-  text-transform: uppercase;
-  color: var(--text-strong);
+  height: 100%;
+  padding-block: 0 0.65px;
+  font: 400 var(--fs-micro) / 1 var(--font-mono);
   white-space: nowrap;
+  color: var(--text-weak);
+  transition: color 150ms ease;
 }
 
-[data-component="docs-lockup"] [role="menuitem"]:hover,
-[data-component="docs-lockup"] [role="menuitem"]:focus-visible {
-  background: var(--bg-weaker);
-}
-
-[data-component="docs-lockup"] [role="menuitem"][aria-current="page"] {
+[data-component="docs-lockup"] [data-slot="version"]:hover {
   color: var(--text-strong);
 }
 
-[data-component="docs-lockup"] [role="menuitem"][aria-current="page"]::after {
-  content: "";
-  width: 6px;
-  height: 6px;
-  background: var(--link);
-}
-
-/* ───────────────────── The bracket list ───────────────────── */
+/* ───────────────────── The sidebar rail ───────────────────── */
 
 [data-component="docs-nav"] {
   min-width: 0;
@@ -410,14 +359,14 @@ input {
 }
 
 [data-component="docs-nav"] [data-slot="group"] + [data-slot="group"] {
-  margin-top: 2rem;
+  margin-top: 1.25rem;
 }
 
 [data-component="docs-nav"] [data-slot="group-title"] {
   display: block;
-  /* The bearing puts the title's first letter on the same edge as the brackets' ink. */
+  /* The bearing keeps group titles on the content edge; the rail sits one cell in. */
   margin-inline-start: var(--bracket-bearing);
-  margin-bottom: 0.75rem;
+  margin-bottom: 0.625rem;
   font-size: var(--fs-micro);
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -463,44 +412,58 @@ input {
   text-overflow: ellipsis;
 }
 
-/* The bracket cell: "[" and "]" round a 2ch box, and the dash is drawn rather than typed,
-   so it reads as a marker and the cell's width never changes (site-controls.tsx). */
+/* The rail cell: a fixed 2ch column keeps every label on the same x. A 1px spine
+   runs through each group, with a hollow pixel node on every page; the current
+   page's node fills solid. */
 [data-component="docs-nav"] [data-slot="box"] {
+  position: relative;
   flex: none;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  width: 2ch;
+  height: 1lh;
   color: var(--nav-marker);
   transition: color 150ms ease;
 }
 
-[data-component="docs-nav"] [data-slot="fill"] {
-  display: grid;
-  place-items: center;
-  width: 2ch;
-  height: 1lh;
-}
-
-[data-component="docs-nav"] [data-slot="fill"]::before {
+[data-component="docs-nav"] [data-slot="box"]::before {
   content: "";
-  display: block;
-  width: 0.75em;
-  height: 0.09em;
-  background: currentColor;
-  opacity: 0;
-  translate: 0 0.05em;
+  position: absolute;
+  top: -5px;
+  left: 50%;
+  width: 1px;
+  height: calc(100% + 10px);
+  background: var(--border);
+  translate: -50% 0;
 }
 
-[data-component="docs-nav"] a[aria-current="page"] [data-slot="fill"]::before,
-[data-component="docs-nav"] a:hover [data-slot="fill"]::before,
-[data-slot="fill"][data-state="current"]::before {
-  opacity: 1;
+/* End the spine at the first and last node, so a group reads as one segment. */
+[data-component="docs-nav"] li:first-child [data-slot="box"]::before {
+  top: 50%;
+  height: calc(50% + 5px);
 }
 
-/* A group title carries the same bracket cell, hidden, so its first letter sits exactly
-   on the labels' x whatever the font's bracket widths are. The cell keeps the nav's own
-   size so "ch" resolves the same in both places. */
-[data-component="docs-nav"] [data-slot="group-title"] [data-slot="box"] {
+[data-component="docs-nav"] li:last-child [data-slot="box"]::before {
+  top: -5px;
+  height: calc(50% + 5px);
+}
+
+[data-component="docs-nav"] li:only-child [data-slot="box"]::before {
   display: none;
+}
+
+[data-component="docs-nav"] [data-slot="box"]::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  border: 1px solid currentColor;
+  background: var(--bg);
+  translate: -50% -50%;
+  transition: background-color 150ms ease;
 }
 
 [data-component="docs-nav"] a[aria-current="page"] {
@@ -513,9 +476,8 @@ input {
   -webkit-text-stroke: 0;
 }
 
-[data-component="docs-nav"] a[aria-current="page"] [data-slot="fill"],
-[data-slot="fill"][data-state="current"] {
-  opacity: 1;
+[data-component="docs-nav"] a[aria-current="page"] [data-slot="box"]::after {
+  background: currentColor;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -525,6 +487,10 @@ input {
 
   [data-component="docs-nav"] a:hover [data-slot="box"] {
     color: var(--text-strong);
+  }
+
+  [data-component="docs-nav"] a:hover [data-slot="box"]::after {
+    background: currentColor;
   }
 }
 
@@ -706,7 +672,7 @@ input {
   color: var(--text-muted);
 }
 
-[data-component="docs-article"] a {
+[data-component="docs-article"] a:not([data-component]) {
   color: inherit;
   text-decoration: underline;
   text-decoration-thickness: 1px;
@@ -715,8 +681,8 @@ input {
   text-decoration-color: color-mix(in srgb, currentColor 38%, transparent);
 }
 
-[data-component="docs-article"] a:hover,
-[data-component="docs-article"] a:focus-visible {
+[data-component="docs-article"] a:not([data-component]):hover,
+[data-component="docs-article"] a:not([data-component]):focus-visible {
   color: var(--text-strong);
   text-decoration-color: var(--brand-accent-text);
 }
@@ -1195,26 +1161,37 @@ input {
 
 /* ───────────────────────────── Cards ───────────────────────────── */
 
-[data-component="cards"] {
+[data-component="card-group"] {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  grid-template-columns: repeat(var(--card-columns, 2), minmax(0, 1fr));
   gap: 0.75rem;
   margin: 0 0 1.5rem;
 }
 
-/* Cards 3: v2's card, its title a mono label. 1px border, 1rem inside, the surface on hover. */
+/* Cards 3: the docs card, its title a mono label. 1px border, 1rem inside, the
+   surface on hover. The whole card is the target, so it never wears the prose
+   link underline or link colour. */
 [data-component="docs-card"] {
   display: flex;
   flex-direction: column;
-  gap: 0.375rem;
+  gap: 0.5rem;
   padding: 1rem;
   border: 1px solid var(--border);
+  border-radius: 0;
+  background: var(--bg);
   color: var(--text-strong);
   text-decoration: none;
+  transition:
+    background-color 150ms var(--ease-out),
+    border-color 150ms var(--ease-out);
 }
 
-[data-component="docs-card"]:hover {
+[data-component="docs-card"]:hover,
+[data-component="docs-card"]:focus-visible {
   background: var(--bg-weak);
+  border-color: var(--border-strong);
+  color: var(--text-strong);
+  text-decoration: none;
 }
 
 [data-component="docs-card"] [data-slot="card-label"] {
@@ -1225,6 +1202,7 @@ input {
 }
 
 [data-component="docs-card"] [data-slot="card-title"] {
+  display: block;
   font: 400 var(--fs-title) / 1.3 var(--font-mono);
   color: var(--text-strong);
 }
@@ -1233,6 +1211,20 @@ input {
   font-size: var(--fs-small);
   line-height: 1.5;
   color: var(--text-weak);
+}
+
+[data-component="docs-card"] [data-slot="card-text"] p {
+  margin: 0;
+}
+
+[data-component="docs-card"] [data-slot="card-text"] > :last-child {
+  margin-bottom: 0;
+}
+
+@media (max-width: 40rem) {
+  [data-component="card-group"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 /* ───────────────────────────── Hero (home) ───────────────────────────── */
@@ -1400,58 +1392,24 @@ input {
   color: var(--text-weak);
 }
 
-/* The reading column's foot: the blueprint wordmark, centred against the bar's foot. */
+/* The reading column's foot: the wordmark sits at the bar's foot like a signature. */
 [data-slot="main"] {
   grid-column: 2;
-  align-self: center;
+  align-self: end;
   display: flex;
   padding-inline: 0 var(--edge);
 }
 
 [data-component="wordmark"] {
   display: block;
-  width: 100%;
+  /* Most of the footer's reading column like the reference artwork, pulled in
+     slightly so it reads as a sign-off rather than crowding the links. At rest
+     its own --border ink matches the reference footer wordmark; hover/focus
+     shifts the ink to muted teal and plays the dot, beam and stroke motion. */
+  width: 90%;
   height: auto;
-  /* The blueprint follows the page: the plate is the page's own surface, the hatch is
-     a muted rule, the outline its faint ink, and the anchor nodes are hollow with a
-     muted border. Everything — including the 'i' dot and hyphen — uses `--border`,
-     so the wordmark is a quiet sign-off like upstream's. */
-  --wm-bg: var(--bg);
-  --wm-hatch: var(--border);
-  --wm-line: var(--border);
-  --wm-node: var(--bg);
-  --wm-node-line: var(--border);
-  --wm-accent: var(--border);
-}
-
-[data-component="wordmark"] .wm-plate {
-  fill: var(--wm-bg);
-}
-
-[data-component="wordmark"] .wm-line {
-  stroke: var(--wm-hatch);
-}
-
-[data-component="wordmark"] .wm-outline {
-  fill: var(--wm-line);
-  stroke: var(--wm-line);
-}
-
-/* The letter interiors sit on the page itself, so the drawing adapts to the theme; the
-   hatch and the 1px outline are the page's own rules and ink. */
-[data-component="wordmark"] .wm-letter {
-  fill: url(#wm-hatch);
-}
-
-[data-component="wordmark"] .wm-accent {
-  fill: var(--wm-accent);
-}
-
-/* The node rect lives in <defs>, so paint it through the <use> instances: a clone only
-   inherits what the <use> carries, and a fill set on the original is ignored. */
-[data-component="wordmark"] [data-slot="nodes"] use {
-  fill: var(--wm-node);
-  stroke: var(--wm-node-line);
+  overflow: visible;
+  cursor: default;
 }
 
 /* The bar's foot in the sidebar's column: links, controls, copyright — each its own
@@ -2275,6 +2233,10 @@ input {
     align-self: start;
     order: 1;
     padding-inline: calc(var(--edge) - var(--bracket-bearing)) var(--edge);
+  }
+
+  [data-component="wordmark"] {
+    width: 100%;
   }
 
   [data-search-dialog] {

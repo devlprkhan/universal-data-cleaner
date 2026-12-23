@@ -1,11 +1,10 @@
 """Fenced code → the site's code frame.
 
-The Python stand-in for ``rehype-shiki.ts``: one function decides the frame's
-variant from the fence language and its ``title="…"`` meta, and each variant
-renders the markup the stylesheet styles plus the text its Copy button must
-place on the clipboard.
+One function decides the frame's variant from the fence language and its
+``title="…"`` meta, and each variant renders the markup the stylesheet styles
+plus the text its Copy button must place on the clipboard.
 
-Variants (mirroring upstream):
+Variants:
 
 ``fileTree``   ``text`` fence with a ``├──`` tree and no title
 ``terminal``   ``bash``/``sh``/``shell``/``zsh``/``console``; Copy keeps only ``$ `` lines
@@ -65,7 +64,7 @@ def label_for(lang: str) -> str:
 
 
 def looks_like_file(title: str) -> bool:
-    """Upstream: ``/[./]/.test(file) && !/\\s/.test(file)``."""
+    """A title names a file when it has a dot or slash and no spaces."""
     return bool(re.search(r"[./]", title)) and not re.search(r"\s", title)
 
 
@@ -74,7 +73,7 @@ def is_tree(code: str, lang: str, title: str | None) -> bool:
 
 
 def highlight(code: str, lang: str) -> str:
-    """Pygments, falling back to plain text for unknown languages (as upstream warns)."""
+    """Pygments, falling back to plain text for unknown languages."""
     try:
         lexer = get_lexer_by_name(lang)
     except ClassNotFound:

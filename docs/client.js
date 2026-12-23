@@ -1,4 +1,4 @@
-/* Universal Data Cleaner — docs v2 client.
+/* Universal Data Cleaner — docs client.
    Islands only: theme, copy, menus, contents spy, search. No framework. */
 
 (() => {
@@ -184,36 +184,6 @@
   });
 
   /* ───────────────────────── Disclosures ───────────────────────── */
-
-  function setupMenu(trigger) {
-    const menu = trigger.parentElement.querySelector('[data-slot="menu"]');
-    if (!menu) return;
-    const close = () => {
-      trigger.setAttribute("aria-expanded", "false");
-      menu.hidden = true;
-    };
-    trigger.addEventListener("click", (event) => {
-      event.stopPropagation();
-      const open = trigger.getAttribute("aria-expanded") === "true";
-      $$('[data-component="docs-lockup"] [data-slot="trigger"]').forEach((other) => {
-        other.setAttribute("aria-expanded", "false");
-        const otherMenu = other.parentElement.querySelector('[data-slot="menu"]');
-        if (otherMenu) otherMenu.hidden = true;
-      });
-      if (!open) {
-        trigger.setAttribute("aria-expanded", "true");
-        menu.hidden = false;
-      }
-    });
-    document.addEventListener("click", (event) => {
-      if (!menu.hidden && !menu.contains(event.target)) close();
-    });
-    document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape") close();
-    });
-  }
-
-  $$('[data-component="docs-lockup"] [data-slot="trigger"]').forEach(setupMenu);
 
   const sectionNav = $('[data-component="section-nav"]');
   const sectionToggle = $('[data-slot="section-toggle"]');

@@ -1,6 +1,6 @@
-"""The three side artefacts upstream also writes.
+"""The three side artefacts the build writes.
 
-``llms.txt``      a plain-text index of the docs, in nav order (``lib/llms.ts``)
+``llms.txt``      a plain-text index of the docs, in nav order
 ``sitemap.xml``   the latest docs' URLs
 Markdown twins    each page's source beside its HTML, for ``Copy as Markdown``
                   and ``<link rel="alternate" type="text/markdown">``

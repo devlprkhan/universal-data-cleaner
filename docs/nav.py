@@ -1,15 +1,16 @@
-"""The v2 navigation manifest.
+"""The documentation navigation manifest.
 
 The single source of truth for the sidebar, the previous/next pager, the search
-index order, ``llms.txt`` and ``sitemap.xml`` — the job ``lib/navigation.ts``
-does upstream (see ``reference/PIPELINE.md``).
+index order, ``llms.txt`` and ``sitemap.xml``.
 
-Structure mirrors upstream:
+The structure:
 
 * :class:`Section` — a docs set: its key, display title, landing slug and groups.
 * :class:`Group` — a sidebar group; ``title`` omitted means the group renders
   without a heading.
 * :class:`Item` — one page: its label, slug and optional external ``href``.
+  ``sidebar=False`` keeps a page out of the sidebar while still building it,
+  indexing it for search, and listing it in the sitemap.
 
 Slugs are content-relative without the extension: ``quickstart``,
 ``adr/index``. A slug is also the page's URL.
@@ -25,6 +26,7 @@ class Item:
     title: str
     slug: str
     href: str | None = None
+    sidebar: bool = True
 
     @property
     def external(self) -> bool:
@@ -50,8 +52,17 @@ class Section:
 
     @property
     def pages(self) -> list[Item]:
-        """The items that are real pages, in reading order (for the pager)."""
+        """The items that are real pages, in reading order (for the build).
+
+        Every page must be built, including pages kept out of the sidebar; those
+        are still reachable from search, the sitemap and their index page.
+        """
         return [item for item in self.items if not item.external]
+
+    @property
+    def nav_pages(self) -> list[Item]:
+        """The pages the sidebar shows, and therefore the pager's reading order."""
+        return [item for item in self.items if not item.external and item.sidebar]
 
     def section_name(self, slug: str) -> str:
         return self.title
@@ -62,35 +73,40 @@ DOCS = Section(
     title="Docs",
     landing_slug="index",
     groups=[
-        Group(items=[Item("Intro", "index")]),
+        Group(items=[Item("Overview", "index")]),
         Group(
             title="Start here",
             items=[
                 Item("Quickstart", "quickstart"),
-                Item("Leak-safe workflow", "leak-safe-workflow"),
+                Item("Leak safety", "leak-safe-workflow"),
             ],
         ),
         Group(
             title="Guides",
             items=[
-                Item("Cleaning data", "cleaning"),
-                Item("Contracts & drift", "contracts"),
-                Item("Statistical drift", "drift"),
-                Item("Safe ingestion", "ingestion"),
-                Item("Batch reporting", "reporting"),
-                Item("Validation & joins", "validation-joins"),
-                Item("ML split audit", "ml-split-audit"),
-                Item("Production guide", "production"),
-                Item("Serving & batch", "serving"),
+                Item("Cleaning", "cleaning"),
+                Item("Contracts", "contracts"),
+                Item("Drift", "drift"),
+                Item("Ingestion", "ingestion"),
+                Item("Validation", "validation-joins"),
+                Item("Reporting", "reporting"),
+                Item("Split audit", "ml-split-audit"),
+            ],
+        ),
+        Group(
+            title="Operations",
+            items=[
+                Item("Production", "production"),
+                Item("Serving", "serving"),
                 Item("Performance", "performance"),
             ],
         ),
         Group(
             title="Reference",
             items=[
-                Item("API reference", "api"),
+                Item("API", "api"),
                 Item("Artifacts", "artifacts"),
-                Item("scikit-learn compatibility", "sklearn-compatibility"),
+                Item("scikit-learn", "sklearn-compatibility"),
                 Item("Changelog", "changelog"),
             ],
         ),
@@ -99,31 +115,41 @@ DOCS = Section(
             items=[
                 Item("Roadmap", "roadmap"),
                 Item("Upcoming", "upcoming"),
-                Item("ADR index", "adr/index"),
-                Item("Hardening strategy", "adr/0001-production-hardening-strategy"),
+                Item("Decisions", "adr/index"),
                 Item(
-                    "Exact content fingerprints",
+                    "ADR 0001: hardening strategy",
+                    "adr/0001-production-hardening-strategy",
+                    sidebar=False,
+                ),
+                Item(
+                    "ADR 0002: exact content fingerprints",
                     "adr/0002-exact-content-fingerprints",
+                    sidebar=False,
                 ),
                 Item(
-                    "Observed contract dtypes",
+                    "ADR 0003: observed contract dtypes",
                     "adr/0003-contract-observed-dtypes",
+                    sidebar=False,
                 ),
                 Item(
-                    "Versioned contracts",
+                    "ADR 0004: versioned contracts",
                     "adr/0004-versioned-contracts",
+                    sidebar=False,
                 ),
                 Item(
-                    "Artifact integrity",
+                    "ADR 0005: artifact integrity",
                     "adr/0005-artifact-integrity",
+                    sidebar=False,
                 ),
                 Item(
-                    "Error categories & events",
+                    "ADR 0006: error categories & events",
                     "adr/0006-error-categories-and-events",
+                    sidebar=False,
                 ),
                 Item(
-                    "Testing & supply-chain gates",
+                    "ADR 0007: testing & supply-chain gates",
                     "adr/0007-testing-and-supply-chain-gates",
+                    sidebar=False,
                 ),
             ],
         ),
@@ -153,7 +179,7 @@ def depth_of(slug: str) -> int:
 
 
 def section_of(slug: str) -> Section:
-    """The section a slug belongs to, falling back to the first (as upstream does)."""
+    """The section a slug belongs to, falling back to the first section."""
     for section in SECTIONS:
         if any(item.slug == slug for item in section.pages):
             return section
@@ -161,4 +187,4 @@ def section_of(slug: str) -> Section:
 
 
 def page_order(section: Section) -> list[str]:
-    return [item.slug for item in section.pages]
+    return [item.slug for item in section.nav_pages]
