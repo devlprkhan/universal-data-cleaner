@@ -169,8 +169,8 @@ class Renderer:
     def card(self, title: str, href: str, body: str) -> str:
         return (
             f'<a data-component="docs-card" href="{html.escape(self.href(href), quote=True)}">'
-            f"<strong>{html.escape(title)}</strong>"
-            f"<div>{self.blocks(body.splitlines())}</div>"
+            f'<strong data-slot="card-title">{html.escape(title)}</strong>'
+            f'<div data-slot="card-text">{self.blocks(body.splitlines())}</div>'
             "</a>"
         )
 
