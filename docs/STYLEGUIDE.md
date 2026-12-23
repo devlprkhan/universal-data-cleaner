@@ -109,7 +109,7 @@ name because the footer's secondary links still use bracket rows.
   footer[data-component=site-footer]
     div[data-slot=secondary]                        ← links, controls, ©2026 Haseeb Khan
     div[data-slot=main]
-      svg[data-component=wordmark]                  ← the blueprint wordmark
+      svg[data-component=wordmark]                  ← the footer wordmark
   div[data-component=site-search] > dialog[data-search-dialog]
 ```
 
@@ -131,7 +131,21 @@ topbar, the section row and the Contents row take over and the rails are hidden.
 | Code frame header | 2.5rem | measured 40px |
 | Table | 12px cells, 1px full grid, `--code-head` head | the head is a band, the cells a grid |
 | Footer links | foot of the sidebar; the footer carries them on phones | aligns with the nav above |
-| Footer mark | a pixel-block SVG drawn in the page's muted inks: hatch and outline `--border`, hollow nodes on `--bg` with a `--border` stroke; everything — including the 'i' dot and hyphen — uses `--border`, so the wordmark is a quiet sign-off like upstream's | generated from `pipeline/wordmark.py`; no font file |
+| Footer mark | a quiet vector SVG drawn in the page's inks: rounded squares for the dusty left letters (`univer`, `data`) handing over to a rounded monoline outline for the clean right letters (`sal-`, `cleaner`) | inlined from `theme/wordmark.svg` by `pipeline/wordmark.py`; no font or image file; sits at 90% of the footer's reading column (100% on phones) at its own 1432:392 aspect ratio |
+
+The mark is still at rest, drawn in the same quiet ink as the reference footer
+wordmark: the theme's `--border` (`light-dark(#e0e0e0, #2e2e2e)`). On
+hover/focus the ink transitions to its original muted teal
+(`light-dark(#6b8589, #4d6d72)`), the dim dust dots light up in a staggered sequence,
+a `--hi` highlight beam sweeps across the ink, and the outline strokes draw in; all
+of it is gated by `prefers-reduced-motion`, which keeps only the lit dots and skips
+the 0.2s fill transition. Its ink and highlight are CSS variables (`--q`, falling
+back to `--udc-quiet`, then `--border`, then `#e0e0e0`/`#2e2e2e`, and `--hi` as
+`light-dark(#087579, #02eff0)`), so the footer follows the theme toggle without a
+second file. Keep the artwork on its 26-unit
+grid (viewBox `-14 -14 1432 392`, squares 21 wide with `rx=6`, outline `stroke-width=.8`
+at `scale(26)`), and keep the embedded C2PA metadata out of the file: it is not part of
+the drawing and would only add page weight.
 
 ## 3. The sidebar rail
 
@@ -244,7 +258,7 @@ Markdown*, `llms.txt`, and `sitemap.xml`.
 | `.mdx` sources | `.md` under `content/` | no JSX toolchain in this repository |
 | Pagefind index | a build-time JSON index (`assets/search-index.js`) | no binary dependency |
 | API page rendered from `openapi.json` | generated from the package docstrings by `pipeline/api.py` | keeps real signatures without a separate docs build |
-| `Footer wordmark is a 234×42 SVG` | a generated pixel-block blueprint: `universal / data-cleaner`, hatch fill, 1px outline, anchor nodes (`pipeline/wordmark.py`) | same technique as upstream's wordmark, in this project's letters |
+| `Footer wordmark is a 234×42 SVG` | a two-line vector wordmark at 90% of the footer column: rounded squares hand over to a monoline outline, with hover/focus color, dust, beam and stroke animations | matches the large footer artwork in the reference image without crowding the links or distorting its 1432:392 frame |
 | Wordmark stays a dark hatch in dark mode | it draws itself from the page's tokens (`--bg`, `--border-strong`, `--text-weak`), so both themes get their own drawing; the cyan dot and hyphen are the accent | an exact `#0a0a0a` fill disappears against a `#0c0c0c` page |
 | `--link` is a blue | the brand's cyan/teal | the mark's palette (see §1) |
 

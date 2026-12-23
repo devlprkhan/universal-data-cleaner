@@ -1418,58 +1418,24 @@ input {
   color: var(--text-weak);
 }
 
-/* The reading column's foot: the blueprint wordmark, centred against the bar's foot. */
+/* The reading column's foot: the wordmark sits at the bar's foot like a signature. */
 [data-slot="main"] {
   grid-column: 2;
-  align-self: center;
+  align-self: end;
   display: flex;
   padding-inline: 0 var(--edge);
 }
 
 [data-component="wordmark"] {
   display: block;
-  width: 100%;
+  /* Most of the footer's reading column like the reference artwork, pulled in
+     slightly so it reads as a sign-off rather than crowding the links. At rest
+     its own --border ink matches the reference footer wordmark; hover/focus
+     shifts the ink to muted teal and plays the dot, beam and stroke motion. */
+  width: 90%;
   height: auto;
-  /* The blueprint follows the page: the plate is the page's own surface, the hatch is
-     a muted rule, the outline its faint ink, and the anchor nodes are hollow with a
-     muted border. Everything — including the 'i' dot and hyphen — uses `--border`,
-     so the wordmark is a quiet sign-off like upstream's. */
-  --wm-bg: var(--bg);
-  --wm-hatch: var(--border);
-  --wm-line: var(--border);
-  --wm-node: var(--bg);
-  --wm-node-line: var(--border);
-  --wm-accent: var(--border);
-}
-
-[data-component="wordmark"] .wm-plate {
-  fill: var(--wm-bg);
-}
-
-[data-component="wordmark"] .wm-line {
-  stroke: var(--wm-hatch);
-}
-
-[data-component="wordmark"] .wm-outline {
-  fill: var(--wm-line);
-  stroke: var(--wm-line);
-}
-
-/* The letter interiors sit on the page itself, so the drawing adapts to the theme; the
-   hatch and the 1px outline are the page's own rules and ink. */
-[data-component="wordmark"] .wm-letter {
-  fill: url(#wm-hatch);
-}
-
-[data-component="wordmark"] .wm-accent {
-  fill: var(--wm-accent);
-}
-
-/* The node rect lives in <defs>, so paint it through the <use> instances: a clone only
-   inherits what the <use> carries, and a fill set on the original is ignored. */
-[data-component="wordmark"] [data-slot="nodes"] use {
-  fill: var(--wm-node);
-  stroke: var(--wm-node-line);
+  overflow: visible;
+  cursor: default;
 }
 
 /* The bar's foot in the sidebar's column: links, controls, copyright — each its own
@@ -2293,6 +2259,10 @@ input {
     align-self: start;
     order: 1;
     padding-inline: calc(var(--edge) - var(--bracket-bearing)) var(--edge);
+  }
+
+  [data-component="wordmark"] {
+    width: 100%;
   }
 
   [data-search-dialog] {

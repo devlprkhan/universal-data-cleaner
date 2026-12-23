@@ -73,6 +73,20 @@ def test_api_page_is_generated_from_the_package(tmp_path: Path) -> None:
     assert "Parameters:" in api
 
 
+def test_footer_wordmark_is_inline_and_metadata_free(tmp_path: Path) -> None:
+    out = tmp_path / "site"
+    assert build.main(out=out) == 0
+
+    home = (out / "index.html").read_text(encoding="utf-8")
+    assert 'data-component="wordmark"' in home
+    assert 'aria-label="universal-data-cleaner"' in home
+    assert 'tabindex="0"' in home
+    assert "var(--border,light-dark(#e0e0e0,#2e2e2e))" in home
+    assert "prefers-reduced-motion" in home
+    assert "c2pa" not in home
+    assert "data:image" not in home
+
+
 def test_v1_docs_are_retired() -> None:
     assert not (ROOT / "mkdocs.yml").exists()
     assert not (ROOT / "v2").exists()

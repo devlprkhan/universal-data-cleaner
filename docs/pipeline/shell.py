@@ -431,7 +431,7 @@ def _controls(page: Page) -> str:
 
 
 def _site_footer(page: Page) -> str:
-    """The footer, in two columns: the bar's foot on the left, the blueprint wordmark on
+    """The footer, in two columns: the bar's foot on the left, the wordmark on
     the right — the same split as upstream's docs footer."""
     return (
         '<footer data-component="site-footer" data-section="footer" id="footer">'
