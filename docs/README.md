@@ -72,6 +72,8 @@ assembles the document — head, pre-paint theme script, topbar, three-column
 frame, article footer, site footer, search dialog and the one module script —
 and `pipeline/search.py` writes the search records to `assets/search-index.js`.
 `pipeline/extras.py` writes `llms.txt`, `sitemap.xml` and the Markdown twins.
+The header lockup beside the logo reads `data_cleaner.__version__` and links to the
+changelog.
 Assets (`styles/docs.css`, `client.js`, `theme/logo.svg` and
 `theme/favicon.svg`) are copied into `assets/`; `build_id()` adds a `?v=`
 cache-buster that changes when the stylesheet or script changes. The footer

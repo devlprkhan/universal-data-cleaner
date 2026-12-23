@@ -113,6 +113,10 @@ name because the footer's secondary links still use bracket rows.
   div[data-component=site-search] > dialog[data-search-dialog]
 ```
 
+The lockup beside the logo shows the section label and the package's current version
+(`data_cleaner.__version__`), linked to the changelog, so the release is visible in the
+header on every page and size.
+
 Desktop grid: `var(--sidebar-width) minmax(0, 1fr) var(--aside-width)` — both rails sticky
 at `100dvh`, the frame ending at the footer. The sidebar is one of five equal page columns
 and the aside the fourth, so both rails have the same width:

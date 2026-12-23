@@ -321,6 +321,21 @@ input {
   color: var(--text-strong);
 }
 
+[data-component="docs-lockup"] [data-slot="version"] {
+  display: inline-flex;
+  align-items: center;
+  height: 100%;
+  padding-block: 0 0.65px;
+  font: 400 var(--fs-micro) / 1 var(--font-mono);
+  white-space: nowrap;
+  color: var(--text-weak);
+  transition: color 150ms ease;
+}
+
+[data-component="docs-lockup"] [data-slot="version"]:hover {
+  color: var(--text-strong);
+}
+
 /* ───────────────────── The sidebar rail ───────────────────── */
 
 [data-component="docs-nav"] {

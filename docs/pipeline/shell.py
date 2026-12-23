@@ -24,6 +24,7 @@ from dataclasses import dataclass, field
 
 from nav import Section, depth_of, page_order
 
+from data_cleaner import __version__
 from pipeline.render import Heading
 from pipeline.wordmark import wordmark
 
@@ -221,9 +222,13 @@ def asset(name: str, depth: int, build_id: str) -> str:
 
 def _lockup(page: Page, host: str) -> str:
     section_title = page.section.title if page.section else "Docs"
+    changelog = page_href("changelog", page.depth)
     return (
         f'<div data-component="docs-lockup" data-host="{host}">'
         f'<span data-slot="current">{esc(section_title)}</span>'
+        f'<a data-slot="version" href="{changelog}" '
+        f'aria-label="Version {esc(__version__)} — changelog" '
+        f'title="Current version">v{esc(__version__)}</a>'
         "</div>"
     )
 
