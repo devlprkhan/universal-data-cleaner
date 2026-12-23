@@ -309,10 +309,9 @@ input {
   height: var(--logo-height);
 }
 
-[data-component="docs-lockup"] [data-slot="trigger"] {
+[data-component="docs-lockup"] [data-slot="current"] {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
   height: 100%;
   padding: 0 6px 0.65px;
   font: 700 15px/1 var(--font-mono);
@@ -320,72 +319,6 @@ input {
   letter-spacing: 0.01em;
   white-space: nowrap;
   color: var(--text-strong);
-  transition: background-color 120ms ease, color 120ms ease;
-}
-
-[data-component="docs-lockup"] [data-slot="trigger"] svg {
-  width: 10px;
-  height: 10px;
-  color: var(--text-weak);
-  transition: none;
-}
-
-[data-component="docs-lockup"] [data-slot="trigger"][aria-expanded="true"] svg {
-  transform: scaleY(-1);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  [data-component="docs-lockup"] [data-slot="trigger"]:hover {
-    background: color-mix(in srgb, var(--grey-4) 60%, transparent);
-    color: var(--text-strong);
-  }
-}
-
-[data-component="docs-lockup"] [data-slot="trigger"][aria-expanded="true"] {
-  background: var(--bg-weaker);
-}
-
-[data-component="docs-lockup"] [data-slot="menu"] {
-  position: absolute;
-  z-index: 12;
-  top: calc(100% + 9px);
-  inset-inline-start: -8px;
-  min-width: 11rem;
-  padding: 0;
-  background: var(--popover-bg);
-  box-shadow: var(--popover-shadow);
-}
-
-[data-component="docs-lockup"] [data-slot="menu"][hidden] {
-  display: none;
-}
-
-[data-component="docs-lockup"] [role="menuitem"] {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 0.5rem 0.875rem;
-  font: 400 15px/1.2 var(--font-mono);
-  text-transform: uppercase;
-  color: var(--text-strong);
-  white-space: nowrap;
-}
-
-[data-component="docs-lockup"] [role="menuitem"]:hover,
-[data-component="docs-lockup"] [role="menuitem"]:focus-visible {
-  background: var(--bg-weaker);
-}
-
-[data-component="docs-lockup"] [role="menuitem"][aria-current="page"] {
-  color: var(--text-strong);
-}
-
-[data-component="docs-lockup"] [role="menuitem"][aria-current="page"]::after {
-  content: "";
-  width: 6px;
-  height: 6px;
-  background: var(--link);
 }
 
 /* ───────────────────── The sidebar rail ───────────────────── */

@@ -243,8 +243,8 @@ lines and makes a fence read as a session rather than a screenful of muted outpu
 * **missing anchors** — every `#fragment` must exist as an `id` in the target;
 * **asset prefix** — nothing may load from outside the built site;
 * **reserved names** — no page may take `assets`, `llms.txt`, `sitemap.xml`, `favicon.svg`;
-* **budgets** — the script ≤ 8 KiB gzipped, the stylesheet ≤ 30 KiB gzipped (currently 5.2
-  and 12.1).
+* **budgets** — the script ≤ 8 KiB gzipped, the stylesheet ≤ 30 KiB gzipped (currently 4.9
+  and 11.9).
 
 It also writes each page's Markdown twin (`index.md` beside `index.html`) for *Copy as
 Markdown*, `llms.txt`, and `sitemap.xml`.

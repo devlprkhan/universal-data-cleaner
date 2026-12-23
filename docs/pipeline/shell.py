@@ -220,21 +220,10 @@ def asset(name: str, depth: int, build_id: str) -> str:
 
 
 def _lockup(page: Page, host: str) -> str:
-    home = page_href("index", page.depth)
     section_title = page.section.title if page.section else "Docs"
-    rows = [
-        (home, "Docs", CURRENT, ""),
-        (REPO, "Source", "", ' target="_blank" rel="noopener"'),
-    ]
-    menu = "".join(
-        f'<a role="menuitem" href="{href}"{current}{external}>{esc(label)}</a>'
-        for href, label, current, external in rows
-    )
     return (
         f'<div data-component="docs-lockup" data-host="{host}">'
-        f'<button type="button" data-slot="trigger" aria-expanded="false" aria-haspopup="menu">'
-        f'<span data-slot="current">{esc(section_title)}</span>{ICONS["chevron"]}</button>'
-        f'<div data-slot="menu" role="menu" hidden>{menu}</div>'
+        f'<span data-slot="current">{esc(section_title)}</span>'
         "</div>"
     )
 
